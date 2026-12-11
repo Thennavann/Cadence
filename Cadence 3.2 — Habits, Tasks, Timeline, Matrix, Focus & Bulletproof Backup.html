@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cadence" />
+  <title>Cadence 3.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — STUDIO PAPER (LIGHT) & OBSIDIAN CARBON (DARK)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F7F6F2;
+      --bg-sidebar: #EFECE6;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --ink: #141413;
+      --ink-secondary: #62625D;
+      --text-muted: #8E8E88;
+      --hairline: rgba(20, 20, 19, 0.085);
+      --border-strong: rgba(20, 20, 19, 0.16);
+      --elev: 0 1px 2px rgba(20, 20, 19, 0.04);
+
+      --vermilion: #C84B31;
+      --vermilion-soft: rgba(200, 75, 49, 0.11);
+      --sage: #3A7D5C;
+      --sage-soft: rgba(58, 125, 92, 0.12);
+      --amber: #B87D2B;
+      --amber-soft: rgba(184, 125, 43, 0.13);
+      --slate: #3B669E;
+      --slate-soft: rgba(59, 102, 158, 0.12);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --sidebar-w: 236px;
+      --inspector-w: 400px;
+      --header-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E0E0D;
+      --bg-sidebar: #131311;
+      --bg-surface: #171715;
+      --bg-muted: #1F1F1C;
+      --ink: #F2F1EC;
+      --ink-secondary: #989790;
+      --text-muted: #6C6B65;
+      --hairline: rgba(242, 241, 236, 0.09);
+      --border-strong: rgba(242, 241, 236, 0.17);
+      --elev: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+      --vermilion: #DC5D42;
+      --vermilion-soft: rgba(220, 93, 66, 0.16);
+      --sage: #4B9972;
+      --sage-soft: rgba(75, 153, 114, 0.16);
+      --amber: #D0923B;
+      --amber-soft: rgba(208, 146, 59, 0.16);
+      --slate: #5A8AD0;
+      --slate-soft: rgba(90, 138, 208, 0.16);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.scroll-locked { overflow: hidden; }
+    button, input, select, textarea { font: inherit; color: inherit; background: none; border: none; outline: none; }
+    button { cursor: pointer; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input, select, textarea { scroll-margin-bottom: 24px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    /* =========================================================================
+       3. APP SHELL (DESKTOP SIDEBAR + CLEAN TOP HEADER + MOBILE 5-TAB NAV)
+       ========================================================================= */
+    .shell { display: flex; min-height: 100dvh; width: 100%; max-width: 100vw; overflow-x: hidden; }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px 14px;
+      z-index: 35;
+      overflow-y: auto;
+      user-select: none;
+    }
+    .brand-bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; letter-spacing: 0.07em; }
+    .brand-mark { color: var(--vermilion); display: flex; }
+    .ver-tag { font-family: var(--font-mono); font-size: 10px; color: var(--ink-secondary); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--bg-surface); }
+
+    .sidebar-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .cmd-btn {
+      flex: 1; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: var(--r-sm); background: var(--bg-surface);
+      border: 1px solid var(--hairline); font-size: 12px; color: var(--ink-secondary); box-shadow: var(--elev);
+    }
+    .cmd-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 4px; border-radius: 3px; border: 1px solid var(--hairline); background: var(--bg-muted); color: var(--ink-secondary); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 7px 9px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500;
+      color: var(--ink-secondary); text-align: left; transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+    .nav-btn:hover { background: var(--bg-muted); color: var(--ink); }
+    .nav-btn.active { background: var(--bg-surface); color: var(--ink); border: 1px solid var(--hairline); box-shadow: var(--elev); padding: 6px 8px; }
+    .nav-btn.active svg { color: var(--vermilion); }
+    .nav-count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .nav-count.alert { color: var(--vermilion); font-weight: 600; }
+
+    .sep { height: 1px; background: var(--hairline); margin: 12px 6px; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px; }
+    .list-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .tags-cloud { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 6px; }
+    .tag-pill {
+      font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--bg-surface); color: var(--ink-secondary);
+    }
+    .tag-pill.active { background: var(--ink); color: var(--bg-surface); border-color: var(--ink); }
+    .sidebar-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 4px; }
+
+    /* Main Column */
+    .main { flex: 1; margin-left: var(--sidebar-w); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
+    .workspace { width: 100%; max-width: 920px; padding: 22px 28px 110px; min-width: 0; }
+    .workspace.wide { max-width: 1200px; }
+
+    /* Clean Sticky Top Header (Mobile + Desktop Action Bar) */
+    .top-header {
+      display: flex;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      min-height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      z-index: 30;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--hairline);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+    .bell-btn { position: relative; }
+    .bell-badge {
+      position: absolute;
+      top: 2px; right: 2px;
+      min-width: 15px; height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--vermilion);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+
+    .new-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--vermilion);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .new-pill-btn:hover { opacity: 0.92; }
+
+    .mobile-nav { display: none; }
+    .desktop-only-brand { display: none; }
+
+    @media (max-width: 840px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .desktop-only-brand { display: flex; }
+      .workspace, .workspace.wide {
+        padding: 14px 14px calc(116px + env(safe-area-inset-bottom, 0px));
+        max-width: 100%;
+      }
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--bg-surface);
+        border-top: 1px solid var(--hairline);
+        z-index: 32;
+        align-items: center;
+        justify-content: space-around;
+      }
+      .m-tab {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; font-size: 10.5px; font-weight: 500; color: var(--ink-secondary); height: 56px;
+      }
+      .m-tab.active { color: var(--ink); }
+      .m-tab.active svg { color: var(--vermilion); }
+    }
+
+    /* =========================================================================
+       4. SHARED COMPONENTS
+       ========================================================================= */
+    .view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .view-title { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+    .view-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 11px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 500;
+      border: 1px solid var(--hairline); background: var(--bg-surface); color: var(--ink); box-shadow: var(--elev);
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-muted); border-color: var(--border-strong); }
+    .btn-primary { background: var(--vermilion); border-color: var(--vermilion); color: #FFFFFF; box-shadow: none; }
+    .btn-primary:hover { background: var(--vermilion); border-color: var(--vermilion); opacity: 0.92; }
+    .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink-secondary); }
+    .btn-ghost:hover { background: var(--bg-muted); color: var(--ink); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+    .btn-danger { color: var(--vermilion); }
+    .btn-danger:hover { background: var(--vermilion-soft); border-color: rgba(200, 75, 49, 0.25); }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: var(--r-sm);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink-secondary); flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg-muted); color: var(--ink); }
+
+    .segmented {
+      display: inline-flex; background: var(--bg-muted); border: 1px solid var(--hairline);
+      border-radius: var(--r-sm); padding: 2px; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .segmented::-webkit-scrollbar { display: none; }
+    .segmented button { padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); white-space: nowrap; }
+    .segmented button.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--elev); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono);
+      font-size: 10.5px; padding: 2px 7px; border-radius: 4px;
+      border: 1px solid var(--hairline); background: var(--bg-muted); color: var(--ink-secondary);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .pill.clickable { cursor: pointer; }
+    .pill.clickable:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill.vermilion { background: var(--vermilion-soft); color: var(--vermilion); border-color: transparent; }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .pill.slate { background: var(--slate-soft); color: var(--slate); border-color: transparent; }
+    .pill.solid { background: var(--ink); color: var(--bg-surface); border-color: var(--ink); }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--elev); overflow: hidden; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--elev); padding: 14px 16px; margin-bottom: 14px; }
+
+    /* =========================================================================
+       5. TODAY VIEW — OVERDUE, DATE STRIP, QUICK-ADD, 1-ROW FILTER STRIP
+       ========================================================================= */
+    .day-progress-bar { height: 2px; width: 100%; background: var(--hairline); border-radius: 2px; margin-bottom: 12px; overflow: hidden; }
+    .day-progress-fill { height: 100%; background: var(--sage); transition: width 260ms var(--ease); }
+
+    .overdue-box { border: 1px solid rgba(200, 75, 49, 0.28); background: var(--bg-surface); border-radius: var(--r-md); margin-bottom: 14px; overflow: hidden; }
+    .overdue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--vermilion-soft); border-bottom: 1px solid rgba(200, 75, 49, 0.16); }
+    .overdue-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--hairline); }
+    .overdue-row:last-child { border-bottom: none; }
+
+    .date-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
+    .day-pill { display: flex; flex-direction: column; align-items: center; padding: 6px 2px 7px; border-radius: var(--r-md); border: 1px solid transparent; }
+    .day-pill.active { background: var(--bg-surface); border-color: var(--border-strong); box-shadow: var(--elev); }
+    .day-pill-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 4px; background: transparent; }
+    .day-pill.active .day-pill-dot { background: var(--vermilion); }
+
+    /* Quick-Add Bar */
+    .quick-box { background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--elev); margin-bottom: 10px; }
+    .quick-box:focus-within { border-color: var(--border-strong); }
+    .quick-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; }
+    .quick-row input { flex: 1; min-width: 0; font-size: 13.5px; padding: 4px 0; }
+    .quick-row input::placeholder { color: var(--text-muted); }
+    .nlp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 12px; border-top: 1px solid var(--hairline); }
+
+    /* Single-Row Scrollable Filter Strip */
+    .filter-strip { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; padding-bottom: 2px; }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-strip select, .filter-strip button {
+      flex-shrink: 0; padding: 5px 9px; border-radius: var(--r-sm);
+      border: 1px solid var(--hairline); background: var(--bg-surface); font-size: 12px; color: var(--ink-secondary); white-space: nowrap;
+    }
+    .filter-strip button.active { background: var(--ink); color: var(--bg-surface); border-color: var(--ink); }
+
+    /* =========================================================================
+       6. ROCK-SOLID SWIPE ENGINE & OPAQUE CARD ROWS
+       ========================================================================= */
+    .swipe-wrapper { position: relative; overflow: hidden; background: var(--bg-surface); border-bottom: 1px solid var(--hairline); }
+    .swipe-wrapper:last-child { border-bottom: none; }
+    .swipe-underlay { position: absolute; top: 0; bottom: 0; display: flex; align-items: stretch; opacity: 0; visibility: hidden; pointer-events: none; z-index: 1; }
+    .swipe-underlay.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+    .swipe-underlay-left { left: 0; width: 92px; background: var(--sage); color: #FFFFFF; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 600; }
+    .swipe-underlay-right { right: 0; width: 136px; }
+    .tray-btn { width: 68px; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #FFFFFF; }
+    .tray-btn.amber { background: var(--amber); }
+    .tray-btn.vermilion { background: var(--vermilion); }
+    .tray-btn.slate { background: var(--slate); }
+
+    .swipe-fg { position: relative; z-index: 2; opacity: 1 !important; background: var(--bg-surface); touch-action: pan-y; will-change: transform; transition: transform 200ms var(--ease); }
+    .swipe-fg.dragging { transition: none; }
+
+    .p-strip { position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; }
+    .p-strip.P1 { background: var(--vermilion); }
+    .p-strip.P2 { background: var(--amber); }
+    .p-strip.P3 { background: var(--slate); }
+
+    .row-main { display: flex; align-items: center; gap: 10px; padding: 11px 12px; min-height: 52px; }
+    .drag-handle { color: var(--text-muted); cursor: grab; display: inline-flex; padding: 2px; flex-shrink: 0; }
+    .desktop-actions { display: inline-flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 140ms var(--ease); }
+    .swipe-fg:hover .desktop-actions { opacity: 1; }
+    @media (max-width: 768px), (hover: none) {
+      .desktop-actions { display: none !important; }
+      .drag-handle { display: none !important; }
+    }
+
+    .chk { width: 22px; height: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--border-strong); background: var(--bg-surface); }
+    .chk.round { border-radius: 50%; }
+    .chk.square { border-radius: 6px; width: 20px; height: 20px; }
+    .chk.done { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .chk.skipped { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .chk.failed { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+
+    .row-center { flex: 1; min-width: 0; cursor: pointer; }
+    .row-line1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-title.done { color: var(--text-muted); text-decoration: line-through; }
+    .item-title.skipped { color: var(--text-muted); }
+    .item-title.failed { color: var(--vermilion); }
+    .row-line2 { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 11.5px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--bg-canvas); overflow: hidden; }
+    .stepper button { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary); }
+    .stepper button:hover { background: var(--bg-muted); color: var(--ink); }
+    .stepper-val { font-family: var(--font-mono); font-size: 11px; padding: 0 6px; border-left: 1px solid var(--hairline); border-right: 1px solid var(--hairline); white-space: nowrap; }
+
+    .edge-bar { position: absolute; left: 0; bottom: 0; height: 2px; transition: width 220ms var(--ease); }
+    .edge-bar.neutral { background: var(--slate); }
+    .edge-bar.sage { background: var(--sage); }
+    .edge-bar.amber { background: var(--amber); }
+    .edge-bar.vermilion { background: var(--vermilion); }
+
+    .sub-wrap { padding: 2px 12px 10px 44px; display: flex; flex-direction: column; gap: 7px; }
+    .sub-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-secondary); cursor: pointer; }
+    .sub-item.done { text-decoration: line-through; color: var(--text-muted); }
+    .reorder-btns { display: inline-flex; gap: 3px; flex-shrink: 0; }
+
+    /* =========================================================================
+       7. PLAN, MATRIX, FOCUS, INSIGHTS & STORAGE VIEWS
+       ========================================================================= */
+    .matrix7-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .matrix7-table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 13px; }
+    .matrix7-table th, .matrix7-table td { padding: 9px 6px; border-bottom: 1px solid var(--hairline); text-align: center; }
+    .matrix7-table th:first-child, .matrix7-table td:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg-surface); text-align: left; padding-left: 12px; max-width: 130px; min-width: 118px; border-right: 1px solid var(--hairline); }
+    .matrix7-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-size: 12.5px; }
+    .m-tap { width: 36px; height: 36px; border-radius: 7px; border: 1px solid var(--hairline); background: var(--bg-canvas); display: inline-flex; align-items: center; justify-content: center; }
+    .m-tap.done { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .m-tap.skipped { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .m-tap.failed { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+
+    .tl-layout { display: grid; grid-template-columns: 250px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .tl-layout { grid-template-columns: 1fr; } }
+    .tl-canvas { position: relative; background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: 12px 10px 12px 0; overflow: hidden; }
+    .tl-slot { height: 26px; display: flex; align-items: flex-start; cursor: pointer; }
+    .tl-slot:hover { background: var(--bg-muted); }
+    .tl-lbl { width: 52px; text-align: right; padding-right: 10px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); transform: translateY(-6px); flex-shrink: 0; }
+    .tl-line { flex: 1; height: 100%; border-top: 1px solid var(--hairline); }
+    .tl-line.half { border-top-style: dashed; opacity: 0.6; }
+    .now-line { position: absolute; left: 52px; right: 10px; height: 1.5px; background: var(--vermilion); z-index: 8; pointer-events: none; }
+    .now-line::before { content: ''; position: absolute; left: -3px; top: -2.25px; width: 6px; height: 6px; border-radius: 50%; background: var(--vermilion); }
+    .tl-block { position: absolute; left: 58px; right: 10px; background: var(--bg-canvas); border: 1px solid var(--border-strong); border-left: 3px solid var(--slate); border-radius: var(--r-sm); padding: 4px 8px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; cursor: pointer; }
+    .tl-block.habit { border-left-color: var(--vermilion); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
+    .cal-h { padding: 7px 2px; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--ink-secondary); border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--bg-muted); }
+    .cal-c { min-height: 52px; padding: 5px 4px; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--bg-surface); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+    .cal-c.other { opacity: 0.38; }
+    .cal-c.selected { background: var(--bg-muted); outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+    .cal-c.today .cal-n { background: var(--vermilion); color: #FFFFFF; border-radius: 999px; padding: 0 5px; }
+    .cal-dots { display: flex; gap: 3px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+    .matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .matrix-grid { grid-template-columns: 1fr; } }
+    .quad { background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: var(--elev); display: flex; flex-direction: column; min-height: 200px; }
+    .quad-head { padding: 10px 12px; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; }
+    .quad-list { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .quad-item { padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--bg-canvas); display: flex; flex-direction: column; gap: 6px; }
+    .q-pills { display: inline-flex; gap: 3px; }
+    .q-pill { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--hairline); color: var(--ink-secondary); background: var(--bg-surface); }
+    .q-pill.active { background: var(--ink); color: var(--bg-surface); border-color: var(--ink); }
+
+    .focus-wrap { display: flex; flex-direction: column; align-items: center; }
+    .dial-wrap { position: relative; width: 248px; height: 248px; display: flex; align-items: center; justify-content: center; margin: 20px 0; }
+    .dial-svg { position: absolute; inset: 0; }
+    .dial-time { font-family: var(--font-mono); font-size: 50px; font-weight: 400; letter-spacing: -0.04em; line-height: 1; text-align: center; }
+    .dial-sub { margin-top: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-secondary); text-align: center; }
+    .focus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 20px; }
+    @media (max-width: 760px) { .focus-grid { grid-template-columns: 1fr; } }
+
+    .mini-dock {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      z-index: 33; background: #141413; color: #F2F1EC;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 6px 10px 6px 14px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: calc(100vw - 28px);
+    }
+    @media (min-width: 841px) { .mini-dock { left: auto; right: 20px; transform: none; bottom: 20px; } }
+    .mini-btn { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; background: rgba(255,255,255,0.16); color: #F2F1EC; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg-surface); border: 1px solid var(--hairline); border-radius: var(--r-md); margin-bottom: 14px; }
+    @media (max-width: 680px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-cell { padding: 12px 14px; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .kpi-num { font-family: var(--font-mono); font-size: 20px; font-weight: 500; margin-top: 3px; }
+    .hm-scroll { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+    .hm-grid { display: grid; grid-template-columns: repeat(16, 16px); gap: 4px; width: max-content; margin-top: 10px; }
+    .hm-col { display: flex; flex-direction: column; gap: 4px; }
+    .hm-sq { width: 16px; height: 16px; border-radius: 3px; background: var(--bg-muted); border: 1px solid var(--hairline); }
+    .hm-1 { background: rgba(58, 125, 92, 0.25); border-color: transparent; }
+    .hm-2 { background: rgba(58, 125, 92, 0.50); border-color: transparent; }
+    .hm-3 { background: rgba(58, 125, 92, 0.75); border-color: transparent; }
+    .hm-4 { background: var(--sage); border-color: transparent; }
+
+    /* =========================================================================
+       8. DRAWERS, MODALS, NOTIFICATIONS CENTER & UNDO SNACKBAR
+       ========================================================================= */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(14,14,13,0.38); z-index: 50; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease); }
+    .drawer-bg.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: var(--inspector-w); max-width: 100vw;
+      background: var(--bg-surface); border-left: 1px solid var(--border-strong);
+      z-index: 55; transform: translateX(100%); transition: transform 220ms var(--ease);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    @media (max-width: 840px) {
+      .drawer {
+        top: auto; left: 0; right: 0; bottom: 0; width: 100%;
+        max-height: 86dvh; border-left: none; border-top: 1px solid var(--border-strong);
+        border-radius: var(--r-lg) var(--r-lg) 0 0; transform: translateY(100%);
+      }
+      .drawer.open { transform: translateY(0); }
+    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
+    .drawer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .drawer-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+
+    .field label { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--hairline); background: var(--bg-canvas); font-size: 13.5px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--border-strong); }
+    .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(14,14,13,0.45); z-index: 65; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+    @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
+    .modal-box {
+      width: 100%; max-width: 480px; max-height: 86dvh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: var(--r-lg); padding: 18px 20px; } }
+
+    .alarm-banner {
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+      z-index: 90; width: min(460px, calc(100vw - 24px));
+      background: var(--bg-surface); border: 1.5px solid var(--vermilion); border-radius: var(--r-md);
+      box-shadow: 0 16px 38px rgba(0,0,0,0.22); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .toast-host {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      z-index: 95; display: flex; flex-direction: column; gap: 6px; width: max-content; max-width: calc(100vw - 32px);
+    }
+    @media (min-width: 841px) { .toast-host { bottom: 22px; } }
+    .toast {
+      background: var(--ink); color: var(--bg-surface); padding: 9px 14px; border-radius: var(--r-sm);
+      font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 22px rgba(0,0,0,0.24);
+    }
+    .toast-undo { color: var(--vermilion); font-weight: 600; text-decoration: underline; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <div class="brand">
+          <span class="brand-mark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5.5 8h5M8 5.5v5"/></svg></span>
+          <span>CADENCE</span>
+        </div>
+        <span class="ver-tag">3.2</span>
+      </div>
+      <div class="sidebar-tools">
+        <button class="cmd-btn" onclick="openCmdPalette()"><span>Search...</span><span class="kbd">⌘K</span></button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        </button>
+      </div>
+      <nav class="nav-group" id="desktop-nav"></nav>
+      <div class="sep"></div>
+      <div class="section-row">
+        <span class="eyebrow">Lists</span>
+        <button class="icon-btn" style="width:24px;height:24px;" onclick="openNewListModal()" title="New List"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="nav-group" id="lists-nav"></div>
+      <div class="sep"></div>
+      <div class="section-row"><span class="eyebrow">Tags</span></div>
+      <div class="tags-cloud" id="tags-cloud"></div>
+      <div class="sidebar-foot">
+        <div style="padding:4px 8px; font-size:11px; color:var(--ink-secondary); display:flex; align-items:center; gap:6px;">
+          <span class="list-dot" id="sidebar-storage-dot" style="background:var(--sage);"></span>
+          <span id="sidebar-storage-lbl">IndexedDB Durable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <main class="main">
+      <!-- Clean Sticky Header (Wordmark + Search + Real Notification Bell + "+ New" Pill) -->
+      <header class="top-header">
+        <div class="brand desktop-only-brand">
+          <span class="brand-mark"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5.5 8h5M8 5.5v5"/></svg></span>
+          <span>CADENCE</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openCmdPalette()" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+          <button class="icon-btn bell-btn" onclick="openNotifDrawer()" aria-label="Notifications & Reminders">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="bell-badge" class="bell-badge hidden">0</span>
+          </button>
+          <button class="new-pill-btn" onclick="openQuickSheet()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="workspace" class="workspace"></div>
+    </main>
+
+    <!-- Mobile 5-Tab Bottom Navigation (NO floating FAB blocking rows!) -->
+    <nav class="mobile-nav" id="mobile-nav"></nav>
+  </div>
+
+  <!-- Slide-Over Inspector Drawer -->
+  <div id="drawer-bg" class="drawer-bg" onclick="closeAllDrawers()"></div>
+  <aside id="inspector" class="drawer"></aside>
+
+  <!-- Notifications & Reminders Center Drawer -->
+  <aside id="notif-drawer" class="drawer"></aside>
+
+  <!-- Floating Mini-Timer Dock -->
+  <div id="mini-dock" class="mini-dock hidden"></div>
+
+  <!-- Active Real-Time Reminder Alert Banner -->
+  <div id="alarm-banner" class="alarm-banner hidden"></div>
+
+  <!-- Quick Add Bottom Sheet (Clean Static HTML + JS-Rendered Pills — ZERO leaked template literals) -->
+  <div id="quick-sheet" class="modal-bg hidden" onclick="if(event.target===this) closeQuickSheet()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="eyebrow">Quick Add</span>
+        <button class="icon-btn" onclick="closeQuickSheet()">✕</button>
+      </div>
+      <div class="quick-box" style="margin-bottom:12px;">
+        <div class="quick-row">
+          <input id="sheet-input" type="text" placeholder='e.g. "Gym 4x/wk 6pm #health" or "Pay bill p1"' oninput="renderSheetControls()" onkeydown="if(event.key==='Enter') submitSheetAdd()" />
+        </div>
+        <div id="sheet-nlp" class="nlp-bar hidden"></div>
+      </div>
+
+      <!-- Direct Tappable Type Pills -->
+      <div style="margin-bottom:10px;">
+        <div class="eyebrow" style="margin-bottom:5px;">Type</div>
+        <div class="segmented" id="sheet-type-group">
+          <button type="button" data-type="auto" onclick="setSheetType('auto')">Auto</button>
+          <button type="button" data-type="habit" onclick="setSheetType('habit')">Habit</button>
+          <button type="button" data-type="recurring" onclick="setSheetType('recurring')">Recurring</button>
+          <button type="button" data-type="task" onclick="setSheetType('task')">Task</button>
+        </div>
+      </div>
+
+      <!-- Direct Tappable Priority Pills -->
+      <div style="margin-bottom:10px;">
+        <div class="eyebrow" style="margin-bottom:5px;">Priority</div>
+        <div class="segmented" id="sheet-prio-group">
+          <button type="button" data-prio="P1" onclick="setSheetPrio('P1')">P1</button>
+          <button type="button" data-prio="P2" onclick="setSheetPrio('P2')">P2</button>
+          <button type="button" data-prio="P3" onclick="setSheetPrio('P3')">P3</button>
+          <button type="button" data-prio="P4" onclick="setSheetPrio('P4')">P4</button>
+        </div>
+      </div>
+
+      <!-- List, Date & Optional Reminder Time -->
+      <div class="f3" style="margin-bottom:14px;">
+        <div class="field">
+          <label>List</label>
+          <select id="sheet-list" onchange="sheetState.listId=this.value; sheetState.listLocked=true;"></select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <select id="sheet-date" onchange="sheetState.dateMode=this.value;">
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="inbox">Inbox</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Time</label>
+          <input id="sheet-time" type="time" onchange="sheetState.time=this.value; sheetState.timeLocked=!!this.value;" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeQuickSheet()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitSheetAdd()">Add Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmd-modal" class="modal-bg hidden" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="modal-box" style="padding:0;">
+      <div style="display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--hairline);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--ink-secondary)"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" type="text" style="flex:1; font-size:14px;" placeholder="Search items, notes, or type to create..." oninput="renderCmdList()" onkeydown="handleCmdKey(event)" />
+        <button class="icon-btn" onclick="closeCmdPalette()">✕</button>
+      </div>
+      <div id="cmd-nlp" class="nlp-bar hidden"></div>
+      <div id="cmd-list" style="max-height:300px; overflow-y:auto; padding:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Timeline Scheduler Modal -->
+  <div id="sched-modal" class="modal-bg hidden" onclick="if(event.target===this) closeSchedModal()">
+    <div class="modal-box" style="max-width:380px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-weight:600; font-size:14.5px;" id="sched-title">Schedule Item</span>
+        <button class="icon-btn" onclick="closeSchedModal()">✕</button>
+      </div>
+      <div class="f2" style="margin-bottom:14px;">
+        <div class="field"><label>Start Time</label><input id="sched-time" type="time" value="09:00" /></div>
+        <div class="field"><label>Duration (min)</label><input id="sched-dur" type="number" min="15" step="15" value="30" /></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-danger btn-sm" onclick="clearSchedTime()">Unschedule</button>
+        <div style="display:flex; gap:6px; margin-left:auto;">
+          <button class="btn btn-sm" onclick="closeSchedModal()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSchedModal()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fail / Slip Reason Modal -->
+  <div id="fail-modal" class="modal-bg hidden" onclick="if(event.target===this) closeFailModal()">
+    <div class="modal-box" style="max-width:380px;">
+      <div style="font-weight:600; font-size:14.5px; margin-bottom:6px;" id="fail-modal-title">Log Failure Reason</div>
+      <p style="font-size:12px; color:var(--ink-secondary); margin-bottom:10px;">Optional note to track friction patterns in Logbook.</p>
+      <div class="field" style="margin-bottom:14px;">
+        <input id="fail-reason-input" type="text" placeholder="e.g., Late meeting, low energy..." onkeydown="if(event.key==='Enter') confirmFailLog()" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" onclick="closeFailModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmFailLog()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste Backup JSON Modal -->
+  <div id="paste-modal" class="modal-bg hidden" onclick="if(event.target===this) closePasteModal()">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:600; font-size:14.5px;">Paste Backup JSON</span>
+        <button class="icon-btn" onclick="closePasteModal()">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <textarea id="paste-json-input" rows="6" placeholder="Paste your copied Cadence JSON backup here..."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" onclick="closePasteModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmPasteRestore()">Validate & Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (Zero browser confirm()) -->
+  <div id="confirm-modal" class="modal-bg hidden" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-box" style="max-width:360px;">
+      <div style="font-weight:600; font-size:14.5px; margin-bottom:6px;">Confirm Action</div>
+      <p id="confirm-msg" style="font-size:13px; color:var(--ink-secondary); margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" onclick="closeConfirmModal()">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-primary btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New List Modal -->
+  <div id="list-modal" class="modal-bg hidden" onclick="if(event.target===this) closeNewListModal()">
+    <div class="modal-box" style="max-width:360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-weight:600; font-size:14.5px;">New List</span>
+        <button class="icon-btn" onclick="closeNewListModal()">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;"><label>Name</label><input id="new-list-name" type="text" placeholder="e.g., Fitness, Study" /></div>
+      <div class="field" style="margin-bottom:16px;"><label>Color</label><div style="display:flex; gap:8px;" id="new-list-colors"></div></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" onclick="closeNewListModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="createCustomList()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-host" class="toast-host"></div>
+
+  <script>
+    // =========================================================================
+    // 0. INLINE PWA MANIFEST (INSTALL-READY WHEN HOSTED ON HTTPS)
+    // =========================================================================
+    (function injectManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#141413"/><rect x="44" y="44" width="104" height="104" rx="24" fill="none" stroke="#C84B31" stroke-width="12"/><path d="M74 96h44M96 74v44" stroke="#F7F6F2" stroke-width="12" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Cadence — Habits, Tasks & Focus',
+          short_name: 'Cadence',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F7F6F2',
+          theme_color: '#C84B31',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+
+    // =========================================================================
+    // 1. UNIFORM 1.5px INLINE SVG ICONS (ZERO EMOJIS)
+    // =========================================================================
+    const SVG = {
+      today: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      plan: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h12M3 18h15"/></svg>`,
+      focus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+      matrix: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+      more: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
+      check: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      skip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>`,
+      x: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+      play: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      minus: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>`,
+      plus: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      grip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>`,
+      chev: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
+      bell: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      up: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>`,
+      down: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. DATE, UTILITIES & 3-TIER BULLETPROOF STORAGE ENGINE (IDB + LS + PERSIST)
+    // =========================================================================
+    const LS_KEY = 'cadence_32_state';
+    const IDB_NAME = 'CadenceDB_v3';
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const addDays = (s, delta) => { const d = parseD(s); d.setDate(d.getDate() + delta); return dateStr(d); };
+    const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+    const uid = () => 'c32_' + Math.random().toString(36).slice(2, 9);
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    let TODAY = dateStr();
+    let activeTab = 'today';     // today | plan | focus | matrix | more
+    let planSub = 'timeline';    // timeline | month | matrix7 | upcoming | inbox
+    let moreSub = 'settings';    // insights | logbook | lists | settings
+    let notifTab = 'active';     // active | upcoming
+    let selectedDate = TODAY;
+    let calMonthCursor = new Date(parseD(TODAY).getFullYear(), parseD(TODAY).getMonth(), 1);
+    let filterList = 'all';
+    let filterTag = 'all';
+    let filterPriority = 'all';
+    let sortBy = 'manual';
+    let hideCompleted = false;
+    let reorderMode = false;
+    let breakdownRange = '7d';
+    let logbookQuery = '';
+    let expandedIds = new Set();
+    let inspector = { open: false, kind: null, id: null };
+    let notifDrawerOpen = false;
+    let schedTarget = null;
+    let pendingFail = null;
+    let confirmCallback = null;
+    let undoStack = [];
+    let dragItem = null;
+    let newListColor = '#3B669E';
+    let activeAlarm = null;
+    let firedAlerts = new Set();
+
+    // Inline Quick Add Overrides
+    let inlineQuick = { type: 'auto', priority: 'P3', prioLocked: false };
+    // Sheet Quick Add Overrides
+    let sheetState = { type: 'auto', priority: 'P3', prioLocked: false, listId: 'personal', listLocked: false, dateMode: 'today', time: '', timeLocked: false };
+
+    // Storage Health & IndexedDB
+    let idbHandle = null;
+    let storageMeta = { engine: 'Local Mirror', persisted: false, usageKB: 0, lastSaved: null, snapshots: [] };
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            if (!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', { keyPath: 'id' });
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbPut(store, val, key) {
+      return new Promise((resolve) => {
+        if (!idbHandle) { resolve(false); return; }
+        try {
+          const tx = idbHandle.transaction(store, 'readwrite');
+          const os = tx.objectStore(store);
+          if (key !== undefined) os.put(val, key); else os.put(val);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    function idbGet(store, key) {
+      return new Promise((resolve) => {
+        if (!idbHandle) { resolve(null); return; }
+        try {
+          const tx = idbHandle.transaction(store, 'readonly');
+          const req = tx.objectStore(store).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbGetAll(store) {
+      return new Promise((resolve) => {
+        if (!idbHandle) { resolve([]); return; }
+        try {
+          const tx = idbHandle.transaction(store, 'readonly');
+          const req = tx.objectStore(store).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    function idbDelete(store, key) {
+      return new Promise((resolve) => {
+        if (!idbHandle) { resolve(false); return; }
+        try {
+          const tx = idbHandle.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function createSnapshot(label) {
+      if (!idbHandle) return;
+      const snap = { id: 'snap_' + Date.now(), label, createdAt: Date.now(), data: JSON.stringify(state) };
+      await idbPut('snapshots', snap);
+      const all = (await idbGetAll('snapshots')).sort((a, b) => b.createdAt - a.createdAt);
+      for (let i = 5; i < all.length; i++) await idbDelete('snapshots', all[i].id);
+      storageMeta.snapshots = all.slice(0, 5);
+    }
+
+    async function refreshStorageHealth(requestLock = false) {
+      try {
+        if (navigator.storage) {
+          if (requestLock && navigator.storage.persist) {
+            storageMeta.persisted = await navigator.storage.persist();
+          } else if (navigator.storage.persisted) {
+            storageMeta.persisted = await navigator.storage.persisted();
+          }
+          if (navigator.storage.estimate) {
+            const est = await navigator.storage.estimate();
+            storageMeta.usageKB = Math.round((est.usage || 0) / 1024);
+          }
+        }
+      } catch (_) {}
+      if (idbHandle) {
+        storageMeta.engine = 'IndexedDB + Local Mirror';
+        storageMeta.snapshots = (await idbGetAll('snapshots')).sort((a, b) => b.createdAt - a.createdAt);
+      }
+      const lbl = document.getElementById('sidebar-storage-lbl');
+      if (lbl) lbl.textContent = storageMeta.persisted ? 'Storage Locked' : storageMeta.engine;
+    }
+
+    function createStarterState() {
+      const lists = [
+        { id: 'personal', name: 'Personal', color: '#8C6D46' },
+        { id: 'health', name: 'Health', color: '#3A7D5C' },
+        { id: 'work', name: 'Work', color: '#3B669E' },
+        { id: 'finance', name: 'Finance', color: '#B87D2B' },
+        { id: 'learning', name: 'Learning', color: '#6D5B7B' }
+      ];
+
+      const habits = [
+        {
+          id: 'h_strength', kind: 'habit', title: 'Strength Training', listId: 'health',
+          polarity: 'build', type: 'yesno', operator: '>=', target: 1, step: 1, unit: '',
+          recurrence: { type: 'times_per_week', count: 4, weekdays: [1,3,5,6], interval: 2, monthlyDays: [1,15], anchor: addDays(TODAY, -20) },
+          time: '18:00', duration: 45, reminders: [{ id: 'r1', type: 'offset', value: -15, enabled: true }],
+          tags: ['gym'], startDate: '', endDate: '', paused: false, archived: false, orderIndex: 0
+        },
+        {
+          id: 'h_water', kind: 'habit', title: 'Daily Hydration', listId: 'health',
+          polarity: 'build', type: 'numeric', operator: '>=', target: 3, step: 0.5, unit: 'L',
+          recurrence: { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: addDays(TODAY, -20) },
+          time: '08:00', duration: 15, reminders: [{ id: 'r_w', type: 'exact', value: '08:00', enabled: true }],
+          tags: ['health'], startDate: '', endDate: '', paused: false, archived: false, orderIndex: 1
+        },
+        {
+          id: 'h_screen', kind: 'habit', title: 'Screen Time Limit', listId: 'personal',
+          polarity: 'build', type: 'numeric', operator: '<=', target: 45, step: 15, unit: 'min',
+          recurrence: { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: addDays(TODAY, -20) },
+          time: '21:00', duration: 15, reminders: [],
+          tags: ['focus'], startDate: '', endDate: '', paused: false, archived: false, orderIndex: 2
+        },
+        {
+          id: 'h_scroll', kind: 'habit', title: 'No Late-Night Scrolling', listId: 'personal',
+          polarity: 'quit', type: 'yesno', operator: '>=', target: 1, step: 1, unit: '',
+          recurrence: { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: addDays(TODAY, -20) },
+          time: '22:30', duration: 15, reminders: [{ id: 'r2', type: 'exact', value: '22:15', enabled: true }],
+          tags: ['sleep'], startDate: '', endDate: '', paused: false, archived: false, orderIndex: 3
+        },
+        {
+          id: 'h_read', kind: 'habit', title: 'Deep Work Reading', listId: 'learning',
+          polarity: 'build', type: 'timer', operator: '>=', target: 30, step: 10, unit: 'min',
+          recurrence: { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: addDays(TODAY, -11) },
+          time: '07:00', duration: 30, reminders: [{ id: 'r3', type: 'exact', value: '07:00', enabled: true }],
+          tags: ['deepwork'], startDate: addDays(TODAY, -11), endDate: addDays(TODAY, 18), paused: false, archived: false, orderIndex: 4
+        },
+        {
+          id: 'h_morning', kind: 'habit', title: 'Morning Protocol', listId: 'personal',
+          polarity: 'build', type: 'checklist', operator: '>=', target: 4, step: 1, unit: 'steps',
+          steps: ['Drink 500ml water', '5 min mobility stretch', 'Review top 3 priorities', 'No phone for 30 min'],
+          recurrence: { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: addDays(TODAY, -20) },
+          time: '06:30', duration: 30, reminders: [{ id: 'r_m', type: 'exact', value: '06:30', enabled: true }],
+          tags: ['routine'], startDate: '', endDate: '', paused: false, archived: false, orderIndex: 5
+        }
+      ];
+
+      const recurringTasks = [
+        {
+          id: 'rt_sheets', kind: 'recurring_task', title: 'Change Bedsheets', listId: 'personal',
+          priority: 'P3', recurrence: { type: 'every_n_days', interval: 7, monthlyDays: [], weekdays: [0], anchor: TODAY },
+          time: '09:30', duration: 20, reminders: [], tags: ['errand'], notes: '', orderIndex: 0
+        }
+      ];
+
+      const tasks = [
+        {
+          id: 't_overdue', kind: 'task', title: 'Review monthly budget spreadsheet', listId: 'finance',
+          priority: 'P1', dueDate: addDays(TODAY, -1), time: '11:00', duration: 45,
+          urgent: true, important: true, completed: false, completedAt: null,
+          reminders: [], tags: ['bills'], notes: 'Reconcile UPI and bank ledger.', subtasks: [], startDate: '', endDate: '', orderIndex: 0
+        },
+        {
+          id: 't_q1', kind: 'task', title: 'Ship Q4 architecture spec', listId: 'work',
+          priority: 'P1', dueDate: TODAY, time: '10:30', duration: 60,
+          urgent: true, important: true, completed: false, completedAt: null,
+          reminders: [{ id: 'r6', type: 'offset', value: -15, enabled: true }], tags: ['deepwork'], notes: '', subtasks: [{ text: 'Verify latency metrics', done: true }, { text: 'Send review link', done: false }], startDate: '', endDate: addDays(TODAY, 3), orderIndex: 1
+        },
+        {
+          id: 't_q2', kind: 'task', title: 'Outline quarterly learning roadmap', listId: 'learning',
+          priority: 'P2', dueDate: TODAY, time: '15:00', duration: 45,
+          urgent: false, important: true, completed: false, completedAt: null,
+          reminders: [], tags: ['deepwork'], notes: '', subtasks: [], startDate: '', endDate: '', orderIndex: 2
+        },
+        {
+          id: 't_inbox1', kind: 'task', title: 'Research ergonomic desk lamp', listId: 'personal',
+          priority: 'P4', dueDate: null, time: '', duration: 20,
+          urgent: false, important: false, completed: false, completedAt: null,
+          reminders: [], tags: ['errand'], notes: '', subtasks: [], startDate: '', endDate: '', orderIndex: 3
+        }
+      ];
+
+      const logs = {};
+      for (let i = 14; i >= 1; i--) {
+        const d = addDays(TODAY, -i);
+        logs[d] = {};
+        if (i <= 6) logs[d]['h_scroll'] = { status: 'done' };
+        if (i % 2 === 0) logs[d]['h_strength'] = { status: 'done' };
+        if (i % 4 !== 0) logs[d]['h_water'] = { status: 'done', value: 3 };
+        else logs[d]['h_water'] = { status: 'partial', value: 2 };
+        if (i === 3) logs[d]['h_screen'] = { status: 'failed', value: 60, reason: 'Late match highlights' };
+        else logs[d]['h_screen'] = { status: 'done', value: 30 };
+        if (i <= 11 && i !== 5) logs[d]['h_read'] = { status: 'done', value: 30 };
+        else if (i === 5) logs[d]['h_read'] = { status: 'skipped' };
+        if (i % 5 !== 0) logs[d]['h_morning'] = { status: 'done', checkedSteps: [0,1,2,3] };
+      }
+      logs[TODAY] = {
+        'h_water': { status: 'partial', value: 1.5 },
+        'h_screen': { status: 'partial', value: 20 },
+        'h_read': { status: 'done', value: 30 },
+        'h_morning': { status: 'partial', checkedSteps: [0, 1] }
+      };
+
+      const focusSessions = [
+        { id: uid(), date: TODAY, minutes: 30, listId: 'learning', title: 'Deep Work Reading', mode: 'pomodoro' },
+        { id: uid(), date: addDays(TODAY, -1), minutes: 50, listId: 'work', title: 'Ship Q4 architecture spec', mode: 'pomodoro' }
+      ];
+
+      return {
+        theme: 'light',
+        lists, habits, recurringTasks, tasks, logs, recurringLogs: {}, focusSessions,
+        dismissedReminders: {}, // { 'YYYY-MM-DD:itemId:HH:MM': true }
+        snoozedReminders: {},   // { 'YYYY-MM-DD:itemId:HH:MM': timestampMs }
+        lastBackupDate: null,
+        pomoSettings: { focusMin: 25, shortMin: 5, longMin: 15, cycles: 4, autoBreak: false, autoFocus: false },
+        hiitSettings: { warmupSec: 10, workSec: 45, restSec: 15, rounds: 8 }
+      };
+    }
+
+    let state = (function bootSyncLS() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return createStarterState();
+    })();
+
+    function saveState() {
+      storageMeta.lastSaved = Date.now();
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+      if (idbHandle) idbPut('kv', state, 'main');
+    }
+
+    async function bootDurableStorage() {
+      idbHandle = await openIDB();
+      if (idbHandle) {
+        const saved = await idbGet('kv', 'main');
+        if (saved && Array.isArray(saved.habits)) {
+          state = saved;
+          try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+        } else {
+          await idbPut('kv', state, 'main');
+          await createSnapshot('Initial Auto-Snapshot');
+        }
+      }
+      await refreshStorageHealth(true);
+      applyTheme();
+      render();
+    }
+
+    function pushUndo(label) {
+      undoStack.push({ label, snap: JSON.stringify(state) });
+      if (undoStack.length > 25) undoStack.shift();
+    }
+    window.performUndo = () => {
+      if (!undoStack.length) return;
+      const u = undoStack.pop();
+      state = JSON.parse(u.snap);
+      applyTheme(); saveState(); render();
+      showToast(`Undid: ${u.label}`, false);
+    };
+
+    // =========================================================================
+    // 3. RECURRENCE, OPERATORS & HABIT STRENGTH ENGINE
+    // =========================================================================
+    function isRecurringOn(rec, dStr) {
+      if (!rec) return true;
+      const dt = parseD(dStr);
+      if (rec.type === 'daily' || rec.type === 'times_per_week' || rec.type === 'times_per_month') return true;
+      if (rec.type === 'weekdays') return (rec.weekdays || []).includes(dt.getDay());
+      if (rec.type === 'every_n_days') {
+        const diff = diffDays(rec.anchor || TODAY, dStr);
+        return diff >= 0 && diff % Math.max(1, rec.interval || 2) === 0;
+      }
+      if (rec.type === 'monthly_days') return (rec.monthlyDays || []).includes(dt.getDate());
+      return true;
+    }
+
+    const getLog = (id, dStr) => (state.logs[dStr] && state.logs[dStr][id]) || null;
+
+    function getHabitStatus(h, dStr) {
+      const l = getLog(h.id, dStr);
+      if (!l) return 'pending';
+      if (l.status === 'skipped' || l.status === 'failed' || l.status === 'done') return l.status;
+      if (h.type === 'numeric' || h.type === 'timer') {
+        const v = l.value || 0;
+        if (h.operator === '<=') return v > h.target ? 'failed' : 'pending';
+        if (h.operator === '=') return v === h.target ? 'done' : (v > h.target ? 'failed' : 'pending');
+        return v >= (h.target || 1) ? 'done' : 'pending';
+      }
+      if (h.type === 'checklist') return (l.checkedSteps || []).length >= (h.steps || []).length && (h.steps || []).length > 0 ? 'done' : 'pending';
+      return 'pending';
+    }
+
+    function getPeriodProgress(h, dStr) {
+      const rec = h.recurrence || {};
+      if (rec.type === 'times_per_week') {
+        const dt = parseD(dStr);
+        const mon = addDays(dStr, -((dt.getDay() + 6) % 7));
+        let done = 0;
+        for (let i = 0; i < 7; i++) if (getHabitStatus(h, addDays(mon, i)) === 'done') done++;
+        return `${done}/${rec.count || 4} wk`;
+      }
+      if (rec.type === 'times_per_month') {
+        const pref = dStr.slice(0, 7);
+        let done = 0;
+        for (let d = 1; d <= 31; d++) if (getHabitStatus(h, `${pref}-${pad(d)}`) === 'done') done++;
+        return `${done}/${rec.count || 12} mo`;
+      }
+      return null;
+    }
+
+    function getChallengeBadge(item) {
+      if (!item.endDate) return null;
+      const left = diffDays(TODAY, item.endDate);
+      if (item.startDate) {
+        const total = Math.max(1, diffDays(item.startDate, item.endDate) + 1);
+        const cur = Math.max(1, Math.min(total, diffDays(item.startDate, TODAY) + 1));
+        return { text: `Day ${cur}/${total}`, overdue: left < 0 };
+      }
+      return { text: left < 0 ? `${Math.abs(left)}d past` : `${left}d left`, overdue: left < 0 };
+    }
+
+    function calcHabitMetrics(h) {
+      let strength = 0, streak = 0, skips = 0, fails = 0;
+      for (let i = 59; i >= 0; i--) {
+        const d = addDays(TODAY, -i);
+        if (!isRecurringOn(h.recurrence, d)) continue;
+        const st = getHabitStatus(h, d);
+        if (st === 'skipped') { skips++; continue; }
+        if (st === 'done') { strength = Math.min(100, strength * 0.92 + 8.5); streak++; }
+        else if (st === 'failed') { fails++; strength *= 0.85; streak = 0; }
+        else if (d !== TODAY) { strength *= 0.90; streak = 0; }
+      }
+      return { strength: Math.round(strength), streak, skips, fails };
+    }
+
+    const getList = id => state.lists.find(l => l.id === id) || state.lists[0] || { id: 'personal', name: 'Personal', color: '#8C6D46' };
+
+    // =========================================================================
+    // 4. REAL NOTIFICATIONS & REMINDERS CENTER (NO STUCK TEST REMINDER!)
+    // =========================================================================
+    function computeReminderTime(item, rem) {
+      if (rem.type === 'exact' && rem.value) return rem.value;
+      if (rem.type === 'offset' && item.time) {
+        const [h, m] = item.time.split(':').map(Number);
+        const tot = Math.max(0, h * 60 + m + (parseInt(rem.value, 10) || 0));
+        return `${pad(Math.floor(tot / 60))}:${pad(tot % 60)}`;
+      }
+      return item.time || null;
+    }
+
+    function getTodayReminders() {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const nowMs = Date.now();
+      const active = [];
+      const snoozed = [];
+      const upcoming = [];
+
+      const candidates = [
+        ...state.habits.filter(h => !h.paused && !h.archived && isRecurringOn(h.recurrence, TODAY)).map(h => ({ item: h, done: getHabitStatus(h, TODAY) === 'done' })),
+        ...state.recurringTasks.filter(rt => isRecurringOn(rt.recurrence, TODAY)).map(rt => ({ item: rt, done: state.recurringLogs[TODAY]?.[rt.id] === 'done' })),
+        ...state.tasks.filter(t => t.dueDate === TODAY).map(t => ({ item: t, done: !!t.completed }))
+      ];
+
+      candidates.forEach(({ item, done }) => {
+        (item.reminders || []).forEach(rem => {
+          if (rem.enabled === false) return;
+          const timeStr = computeReminderTime(item, rem);
+          if (!timeStr) return;
+          const key = `${TODAY}:${item.id}:${timeStr}`;
+          const [hh, mm] = timeStr.split(':').map(Number);
+          const remMin = hh * 60 + mm;
+          const entry = { key, item, rem, timeStr, remMin, done };
+
+          if (done || state.dismissedReminders?.[key]) return;
+
+          const snoozeUntil = state.snoozedReminders?.[key];
+          if (snoozeUntil && snoozeUntil > nowMs) {
+            snoozed.push({ ...entry, snoozeUntil });
+            return;
+          }
+
+          if (remMin <= nowMin || (snoozeUntil && snoozeUntil <= nowMs)) {
+            active.push(entry);
+          } else {
+            upcoming.push(entry);
+          }
+        });
+      });
+
+      active.sort((a, b) => a.remMin - b.remMin);
+      upcoming.sort((a, b) => a.remMin - b.remMin);
+      return { active, snoozed, upcoming };
+    }
+
+    function updateBellBadge() {
+      const { active } = getTodayReminders();
+      const badge = document.getElementById('bell-badge');
+      if (!badge) return;
+      if (active.length > 0) {
+        badge.textContent = active.length > 9 ? '9+' : String(active.length);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    window.openNotifDrawer = () => {
+      closeOpenSwipe();
+      closeInspector();
+      notifDrawerOpen = true;
+      document.getElementById('drawer-bg').classList.add('open');
+      document.getElementById('notif-drawer').classList.add('open');
+      lockScroll(true);
+      renderNotifDrawer();
+    };
+
+    window.completeReminderEntry = (key, kind, id) => {
+      if (!state.dismissedReminders) state.dismissedReminders = {};
+      state.dismissedReminders[key] = true;
+      if (state.snoozedReminders) delete state.snoozedReminders[key];
+
+      if (kind === 'habit') setHabitStatus(id, TODAY, 'done');
+      else if (kind === 'recurring_task') toggleRecurringTask(null, id, TODAY);
+      else if (kind === 'task') {
+        const t = state.tasks.find(x => x.id === id);
+        if (t && !t.completed) toggleTask(null, id);
+      }
+      if (activeAlarm && activeAlarm.key === key) { activeAlarm = null; renderAlarmBanner(); }
+      saveState(); render(); renderNotifDrawer();
+    };
+
+    window.snoozeReminderEntry = (key, mins) => {
+      if (!state.snoozedReminders) state.snoozedReminders = {};
+      state.snoozedReminders[key] = Date.now() + mins * 60000;
+      if (activeAlarm && activeAlarm.key === key) { activeAlarm = null; renderAlarmBanner(); }
+      saveState(); updateBellBadge(); renderNotifDrawer();
+      showToast(`Snoozed for +${mins}m`, false);
+    };
+
+    window.dismissReminderEntry = (key) => {
+      if (!state.dismissedReminders) state.dismissedReminders = {};
+      state.dismissedReminders[key] = true;
+      if (state.snoozedReminders) delete state.snoozedReminders[key];
+      if (activeAlarm && activeAlarm.key === key) { activeAlarm = null; renderAlarmBanner(); }
+      saveState(); updateBellBadge(); renderNotifDrawer();
+      showToast('Reminder dismissed for today', false);
+    };
+
+    window.toggleItemReminder = (kind, itemId, remId) => {
+      const arr = kind === 'habit' ? state.habits : kind === 'recurring_task' ? state.recurringTasks : state.tasks;
+      const it = arr.find(x => x.id === itemId);
+      const r = it?.reminders?.find(x => x.id === remId);
+      if (r) { r.enabled = r.enabled === false ? true : false; saveState(); renderNotifDrawer(); updateBellBadge(); }
+    };
+
+    window.enableBrowserNotif = async () => {
+      if (!('Notification' in window)) { showToast('System notifications not supported in this preview', false); return; }
+      try {
+        const perm = await Notification.requestPermission();
+        showToast(`Notification permission: ${perm}`, false);
+        renderNotifDrawer();
+      } catch (_) {
+        showToast('Blocked by sandboxed preview — use .ics Calendar export', false);
+      }
+    };
+
+    window.sendRealTestAlert = () => {
+      activeAlarm = { key: 'test_only', isTest: true, kind: 'test', title: 'Test Alert — Sound & Banner Check', timeStr: 'Now' };
+      playAlarmChime();
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Cadence Test Alert', { body: 'Your reminders and chime are working.' });
+        }
+      } catch (_) {}
+      renderAlarmBanner();
+    };
+
+    function renderAlarmBanner() {
+      const el = document.getElementById('alarm-banner');
+      if (!activeAlarm) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="eyebrow" style="color:var(--vermilion); display:inline-flex; align-items:center; gap:5px;">${SVG.bell} ${activeAlarm.isTest ? 'Test Alert' : 'Reminder Due'}</span>
+          <span class="mono" style="font-size:11px; color:var(--ink-secondary);">${esc(activeAlarm.timeStr || 'Now')}</span>
+        </div>
+        <div style="font-size:14px; font-weight:600;">${esc(activeAlarm.title)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${activeAlarm.isTest
+            ? `<button class="btn btn-primary btn-sm" onclick="activeAlarm=null; renderAlarmBanner();">Got it</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="completeReminderEntry('${activeAlarm.key}','${activeAlarm.kind}','${activeAlarm.itemId}')">Done</button>
+               <button class="btn btn-sm" onclick="snoozeReminderEntry('${activeAlarm.key}',10)">+10m</button>
+               <button class="btn btn-sm" onclick="snoozeReminderEntry('${activeAlarm.key}',30)">+30m</button>
+               <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="dismissReminderEntry('${activeAlarm.key}')">Dismiss</button>`}
+        </div>`;
+    }
+
+    function renderNotifDrawer() {
+      const el = document.getElementById('notif-drawer');
+      if (!notifDrawerOpen) return;
+      const { active, snoozed, upcoming } = getTodayReminders();
+      let permTxt = 'Sandboxed Preview';
+      try { if ('Notification' in window) permTxt = Notification.permission; } catch (_) {}
+
+      el.innerHTML = `
+        <div class="drawer-head">
+          <span class="eyebrow">Notifications & Reminders</span>
+          <button class="icon-btn" onclick="closeAllDrawers()">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="segmented" style="width:100%;">
+            <button style="flex:1;" class="${notifTab === 'active' ? 'active' : ''}" onclick="notifTab='active'; renderNotifDrawer();">Due Now (${active.length})</button>
+            <button style="flex:1;" class="${notifTab === 'upcoming' ? 'active' : ''}" onclick="notifTab='upcoming'; renderNotifDrawer();">Upcoming (${upcoming.length})</button>
+          </div>
+
+          ${notifTab === 'active' ? `
+            ${active.length ? active.map(a => `
+              <div class="panel" style="margin:0; padding:12px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <strong style="font-size:13.5px;">${esc(a.item.title)}</strong>
+                  <span class="mono" style="font-size:11px; color:var(--vermilion);">${a.timeStr}</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                  <button class="btn btn-primary btn-sm" onclick="completeReminderEntry('${a.key}','${a.item.kind}','${a.item.id}')">Done</button>
+                  <button class="btn btn-sm" onclick="snoozeReminderEntry('${a.key}',10)">+10m</button>
+                  <button class="btn btn-sm" onclick="snoozeReminderEntry('${a.key}',30)">+30m</button>
+                  <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="dismissReminderEntry('${a.key}')">Dismiss</button>
+                </div>
+              </div>`).join('') : `<div class="panel" style="margin:0; text-align:center; font-size:12.5px; color:var(--ink-secondary);">All caught up — no due reminders.</div>`}
+
+            ${snoozed.length ? `
+              <div class="eyebrow" style="margin-top:6px;">Snoozed</div>
+              ${snoozed.map(s => {
+                const dt = new Date(s.snoozeUntil);
+                const tStr = `${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+                return `<div class="panel" style="margin:0; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                  <div><div style="font-size:13px; font-weight:500;">${esc(s.item.title)}</div><div class="mono" style="font-size:11px; color:var(--amber);">Snoozed until ${tStr}</div></div>
+                  <button class="btn btn-ghost btn-sm" onclick="dismissReminderEntry('${s.key}')">Dismiss</button>
+                </div>`;
+              }).join('')}` : ''}
+          ` : `
+            ${upcoming.length ? upcoming.map(u => `
+              <div class="panel" style="margin:0; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+                <div><div style="font-size:13px; font-weight:500;">${esc(u.item.title)}</div><div class="mono" style="font-size:11px; color:var(--ink-secondary);">${u.timeStr}</div></div>
+                <button class="btn btn-sm" onclick="toggleItemReminder('${u.item.kind}','${u.item.id}','${u.rem.id}')">Mute</button>
+              </div>`).join('') : `<div class="panel" style="margin:0; text-align:center; font-size:12.5px; color:var(--ink-secondary);">No more reminders scheduled today.</div>`}
+          `}
+
+          <div class="panel" style="margin-top:6px; background:var(--bg-canvas);">
+            <div class="eyebrow" style="margin-bottom:6px;">Phone Notification Bar</div>
+            <div style="font-size:12px; color:var(--ink-secondary); margin-bottom:10px;">
+              In-App Chime: <strong style="color:var(--sage);">Active</strong> · System Bar: <strong class="mono">${esc(permTxt)}</strong>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              <button class="btn btn-sm" onclick="enableBrowserNotif()">Enable Browser Notifications</button>
+              <button class="btn btn-sm" onclick="exportCalendarICS()">Export Reminders to Phone Calendar (.ics)</button>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">Importing the .ics file into Google/Samsung Calendar guarantees offline phone notification-bar alarms even when the browser is closed.</p>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button class="btn btn-ghost btn-sm" onclick="sendRealTestAlert()">Send Test Alert</button>
+          <button class="btn btn-sm" onclick="closeAllDrawers()">Close</button>
+        </div>`;
+    }
+
+    function pollLiveReminders() {
+      const { active } = getTodayReminders();
+      updateBellBadge();
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      active.forEach(a => {
+        if (Math.abs(nowMin - a.remMin) <= 1 && !firedAlerts.has(a.key)) {
+          firedAlerts.add(a.key);
+          activeAlarm = { key: a.key, isTest: false, kind: a.item.kind, itemId: a.item.id, title: a.item.title, timeStr: a.timeStr };
+          playAlarmChime();
+          try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Cadence Reminder', { body: a.item.title }); } catch (_) {}
+          renderAlarmBanner();
+        }
+      });
+    }
+
+    // Export RFC 5545 .ics Calendar Alarms
+    window.exportCalendarICS = () => {
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cadence//Reminders 3.2//EN'];
+      const dtBase = TODAY.replace(/-/g, '');
+      const items = [
+        ...state.habits.filter(h => !h.paused && !h.archived && h.time),
+        ...state.recurringTasks.filter(rt => rt.time),
+        ...state.tasks.filter(t => !t.completed && t.time && t.dueDate)
+      ];
+      items.forEach(it => {
+        const dStr = (it.dueDate || TODAY).replace(/-/g, '');
+        const [hh, mm] = it.time.split(':');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:${it.id}@cadence.local`);
+        lines.push(`DTSTART:${dStr}T${hh}${mm}00`);
+        lines.push(`SUMMARY:${it.title.replace(/[,;]/g, '')}`);
+        if (it.kind === 'habit') lines.push('RRULE:FREQ=DAILY');
+        lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${it.title.replace(/[,;]/g, '')}`, 'TRIGGER:-PT0M', 'END:VALARM');
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      a.download = `cadence-reminders-${TODAY}.ics`;
+      a.click();
+      showToast('Exported .ics calendar alarms', false);
+    };
+
+    // =========================================================================
+    // 5. CONSERVATIVE NLP PARSER & INTERACTIVE QUICK ADD
+    // =========================================================================
+    function parseNLP(raw, typeOverride = 'auto', prioOverride = null) {
+      let text = raw.trim();
+      if (!text) return null;
+      let kind = typeOverride === 'auto' ? 'task' : typeOverride;
+
+      const tags = [];
+      text = text.replace(/(^|\s)#([a-zA-Z][a-zA-Z0-9_-]*)\b/g, (m, sp, t) => { tags.push(t.toLowerCase()); return sp; }).trim();
+
+      let priority = prioOverride || 'P3';
+      text = text.replace(/(^|\s)(p[1-4])\b/i, (m, sp, p) => { if (!prioOverride) priority = p.toUpperCase(); return sp; }).trim();
+
+      let time = '';
+      text = text.replace(/(^|\s)(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i, (m, sp, h, mn, ap) => {
+        let hr = parseInt(h, 10);
+        if (ap.toLowerCase() === 'pm' && hr < 12) hr += 12;
+        if (ap.toLowerCase() === 'am' && hr === 12) hr = 0;
+        time = `${pad(hr)}:${pad(mn ? parseInt(mn, 10) : 0)}`;
+        return sp;
+      }).trim();
+
+      let recurrence = null;
+      const wkM = text.match(/(^|\s)(\d+)x\/(?:wk|week)\b/i);
+      const moM = text.match(/(^|\s)(\d+)x\/(?:mo|month)\b/i);
+      const evM = text.match(/(^|\s)every\s+(\d+)\s+days?\b/i);
+      if (wkM) { if (typeOverride === 'auto') kind = 'habit'; recurrence = { type: 'times_per_week', count: +wkM[2], weekdays: [1,3,5], interval: 2, monthlyDays: [], anchor: TODAY }; text = text.replace(wkM[0], wkM[1]).trim(); }
+      else if (moM) { if (typeOverride === 'auto') kind = 'habit'; recurrence = { type: 'times_per_month', count: +moM[2], weekdays: [], interval: 2, monthlyDays: [], anchor: TODAY }; text = text.replace(moM[0], moM[1]).trim(); }
+      else if (evM) { if (typeOverride === 'auto') kind = 'habit'; recurrence = { type: 'every_n_days', interval: +evM[2], count: 1, weekdays: [], monthlyDays: [], anchor: TODAY }; text = text.replace(evM[0], evM[1]).trim(); }
+      else if (/(^|\s)(daily|every\s+day)\b/i.test(text)) { if (typeOverride === 'auto') kind = 'habit'; recurrence = { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: TODAY }; text = text.replace(/(^|\s)(daily|every\s+day)\b/i, '$1').trim(); }
+
+      let dueDate = (activeTab === 'plan' && planSub === 'inbox') ? null : selectedDate;
+      if (/(^|\s)tomorrow\b/i.test(text)) { dueDate = addDays(TODAY, 1); text = text.replace(/(^|\s)tomorrow\b/i, '$1').trim(); }
+      else if (/(^|\s)today\b/i.test(text)) { dueDate = TODAY; text = text.replace(/(^|\s)today\b/i, '$1').trim(); }
+
+      text = text.replace(/\s+/g, ' ').trim();
+      const matchedList = state.lists.find(l => tags.includes(l.id) || tags.includes(l.name.toLowerCase()));
+      const listId = matchedList ? matchedList.id : (filterList !== 'all' ? filterList : 'personal');
+      return { kind, title: text || 'Untitled', listId, priority, time, duration: 30, tags, recurrence, dueDate };
+    }
+
+    function commitParsed(p) {
+      if (!p) return;
+      pushUndo(`Add ${p.title}`);
+      const rems = p.time ? [{ id: uid(), type: 'exact', value: p.time, enabled: true }] : [];
+      if (p.kind === 'habit') {
+        state.habits.push({
+          id: uid(), kind: 'habit', title: p.title, listId: p.listId,
+          polarity: 'build', type: 'yesno', operator: '>=', target: 1, step: 1, unit: '', steps: [],
+          recurrence: p.recurrence || { type: 'daily', count: 7, weekdays: [0,1,2,3,4,5,6], interval: 1, monthlyDays: [], anchor: TODAY },
+          time: p.time, duration: 30, reminders: rems, tags: p.tags,
+          startDate: '', endDate: '', paused: false, archived: false, orderIndex: state.habits.length
+        });
+      } else if (p.kind === 'recurring') {
+        state.recurringTasks.push({
+          id: uid(), kind: 'recurring_task', title: p.title, listId: p.listId, priority: p.priority,
+          recurrence: p.recurrence || { type: 'every_n_days', interval: 7, monthlyDays: [], weekdays: [1], anchor: TODAY },
+          time: p.time, duration: 30, reminders: rems, tags: p.tags, notes: '', orderIndex: state.recurringTasks.length
+        });
+      } else {
+        state.tasks.push({
+          id: uid(), kind: 'task', title: p.title, listId: p.listId, priority: p.priority,
+          dueDate: p.dueDate, time: p.time, duration: 30,
+          urgent: p.priority === 'P1' || p.dueDate === TODAY,
+          important: p.priority === 'P1' || p.priority === 'P2',
+          completed: false, completedAt: null, reminders: rems, tags: p.tags,
+          notes: '', subtasks: [], startDate: '', endDate: '', orderIndex: state.tasks.length
+        });
+      }
+      saveState(); render();
+      showToast(`Added: ${p.title}`, true);
+    }
+
+    // Inline Quick Add Interactive Chips
+    window.cycleInlineType = () => {
+      const order = ['auto', 'habit', 'recurring', 'task'];
+      inlineQuick.type = order[(order.indexOf(inlineQuick.type) + 1) % order.length];
+      onTodayQuickInput();
+    };
+    window.cycleInlinePrio = () => {
+      const order = ['P1', 'P2', 'P3', 'P4'];
+      inlineQuick.priority = order[(order.indexOf(inlineQuick.priority) + 1) % order.length];
+      inlineQuick.prioLocked = true;
+      onTodayQuickInput();
+    };
+    window.onTodayQuickInput = () => {
+      const v = document.getElementById('today-q-inp')?.value?.trim() || '';
+      const bar = document.getElementById('today-nlp');
+      if (!bar) return;
+      if (!v) { bar.classList.add('hidden'); return; }
+      const p = parseNLP(v, inlineQuick.type, inlineQuick.prioLocked ? inlineQuick.priority : null);
+      const typeLabel = p.kind === 'habit' ? 'Habit' : p.kind === 'recurring' ? 'Recurring' : 'Task';
+      const prioCls = p.priority === 'P1' ? 'vermilion' : p.priority === 'P2' ? 'amber' : '';
+      bar.innerHTML = `
+        <button type="button" class="pill slate clickable" onclick="cycleInlineType()">${typeLabel} ▾</button>
+        <button type="button" class="pill clickable ${prioCls}" onclick="cycleInlinePrio()">${p.priority} ▾</button>
+        ${p.time ? `<span class="pill">${p.time}</span>` : ''}
+        ${p.recurrence ? `<span class="pill sage">${p.recurrence.type.replace(/_/g, ' ')}</span>` : ''}
+        ${p.tags.map(t => `<span class="pill">#${esc(t)}</span>`).join('')}`;
+      bar.classList.remove('hidden');
+    };
+    window.submitTodayQuick = () => {
+      const inp = document.getElementById('today-q-inp');
+      if (!inp || !inp.value.trim()) return;
+      commitParsed(parseNLP(inp.value, inlineQuick.type, inlineQuick.prioLocked ? inlineQuick.priority : null));
+      inp.value = '';
+      inlineQuick = { type: 'auto', priority: 'P3', prioLocked: false };
+      onTodayQuickInput();
+    };
+
+    // Quick Add Bottom Sheet (Clean DOM Control)
+    window.openQuickSheet = () => {
+      closeOpenSwipe();
+      sheetState = { type: 'auto', priority: 'P3', prioLocked: false, listId: filterList !== 'all' ? filterList : 'personal', listLocked: false, dateMode: 'today', time: '', timeLocked: false };
+      const sel = document.getElementById('sheet-list');
+      sel.innerHTML = state.lists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+      sel.value = sheetState.listId;
+      document.getElementById('sheet-date').value = 'today';
+      document.getElementById('sheet-time').value = '';
+      document.getElementById('sheet-input').value = '';
+      document.getElementById('quick-sheet').classList.remove('hidden');
+      lockScroll(true);
+      renderSheetControls();
+      setTimeout(() => document.getElementById('sheet-input').focus(), 30);
+    };
+    window.closeQuickSheet = () => { document.getElementById('quick-sheet').classList.add('hidden'); lockScroll(false); };
+    window.setSheetType = (t) => { sheetState.type = t; renderSheetControls(); };
+    window.setSheetPrio = (p) => { sheetState.priority = p; sheetState.prioLocked = true; renderSheetControls(); };
+
+    window.renderSheetControls = () => {
+      document.querySelectorAll('#sheet-type-group button').forEach(b => b.classList.toggle('active', b.dataset.type === sheetState.type));
+      document.querySelectorAll('#sheet-prio-group button').forEach(b => b.classList.toggle('active', b.dataset.prio === sheetState.priority));
+      const v = document.getElementById('sheet-input')?.value?.trim() || '';
+      const bar = document.getElementById('sheet-nlp');
+      if (!v) { bar.classList.add('hidden'); return; }
+      const p = parseNLP(v, sheetState.type, sheetState.prioLocked ? sheetState.priority : null);
+      const typeLabel = p.kind === 'habit' ? 'Habit' : p.kind === 'recurring' ? 'Recurring' : 'Task';
+      bar.innerHTML = `
+        <span class="pill slate">${typeLabel}</span>
+        <span class="pill ${p.priority === 'P1' ? 'vermilion' : ''}">${p.priority}</span>
+        ${(sheetState.time || p.time) ? `<span class="pill">${sheetState.time || p.time}</span>` : ''}
+        ${p.tags.map(t => `<span class="pill">#${esc(t)}</span>`).join('')}`;
+      bar.classList.remove('hidden');
+    };
+
+    window.submitSheetAdd = () => {
+      const v = document.getElementById('sheet-input').value.trim();
+      if (!v) return;
+      const p = parseNLP(v, sheetState.type, sheetState.prioLocked ? sheetState.priority : null);
+      if (sheetState.listLocked) p.listId = sheetState.listId;
+      if (sheetState.timeLocked && sheetState.time) p.time = sheetState.time;
+      if (sheetState.dateMode === 'tomorrow') p.dueDate = addDays(TODAY, 1);
+      else if (sheetState.dateMode === 'inbox') p.dueDate = null;
+      else if (sheetState.dateMode === 'today') p.dueDate = TODAY;
+      commitParsed(p);
+      closeQuickSheet();
+    };
+
+    // =========================================================================
+    // 6. WEB AUDIO, WALL-CLOCK FOCUS/HIIT TIMER & SWIPE ENGINE
+    // =========================================================================
+    let audioCtx = null, ambSrc = null, ambGain = null;
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    }
+    document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+
+    function playTone(freq = 640, dur = 0.12, type = 'sine', vol = 0.10) {
+      try {
+        unlockAudio(); if (!audioCtx) return;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur + 0.02);
+      } catch (_) {}
+    }
+    function playAlarmChime() {
+      playTone(523.25, 0.25, 'sine', 0.14);
+      setTimeout(() => playTone(659.25, 0.35, 'sine', 0.14), 220);
+      setTimeout(() => playTone(783.99, 0.5, 'sine', 0.12), 450);
+    }
+
+    let timerRAF = null;
+    const timer = {
+      mode: 'pomodoro', phase: 'focus', round: 1, pomoCount: 0, countMin: 30,
+      baseSec: state.pomoSettings.focusMin * 60, remSec: state.pomoSettings.focusMin * 60,
+      elapsedSec: 0, startedAt: null, targetEndAt: null, accumulatedSec: 0,
+      running: false, linkKind: '', linkId: '', ambient: 'off', volume: 0.16
+    };
+
+    window.setTimerMode = (m) => {
+      pauseTimer(); timer.mode = m; timer.accumulatedSec = 0; timer.elapsedSec = 0; timer.round = 1;
+      if (m === 'pomodoro') { timer.phase = 'focus'; timer.baseSec = state.pomoSettings.focusMin * 60; }
+      else if (m === 'hiit') { const hs = state.hiitSettings; timer.phase = hs.warmupSec > 0 ? 'warmup' : 'work'; timer.baseSec = hs.warmupSec > 0 ? hs.warmupSec : hs.workSec; }
+      else if (m === 'countdown') { timer.phase = 'countdown'; timer.baseSec = timer.countMin * 60; }
+      else { timer.phase = 'stopwatch'; timer.baseSec = 0; }
+      timer.remSec = timer.baseSec; render(); updateMiniDock();
+    };
+    window.launchFocusFor = (e, kind, id) => {
+      if (e) e.stopPropagation();
+      closeAllDrawers();
+      timer.linkKind = kind; timer.linkId = id;
+      const it = kind === 'habit' ? state.habits.find(x => x.id === id) : state.tasks.find(x => x.id === id);
+      if (it && (it.target || it.duration)) { timer.countMin = kind === 'habit' && it.type === 'timer' ? it.target : (it.duration || 25); setTimerMode('countdown'); }
+      switchTab('focus');
+    };
+    function pauseTimer() {
+      if (timer.running) { syncWallClock(); timer.accumulatedSec = timer.elapsedSec; timer.baseSec = timer.remSec; }
+      timer.running = false; timer.startedAt = null; timer.targetEndAt = null;
+      if (timerRAF) { clearInterval(timerRAF); timerRAF = null; }
+    }
+    function syncWallClock() {
+      if (!timer.running || !timer.startedAt) return;
+      const now = Date.now();
+      if (timer.mode === 'stopwatch') timer.elapsedSec = timer.accumulatedSec + Math.floor((now - timer.startedAt) / 1000);
+      else {
+        const rem = Math.ceil((timer.targetEndAt - now) / 1000);
+        timer.elapsedSec = timer.accumulatedSec + Math.floor((now - timer.startedAt) / 1000);
+        if (rem <= 0) { timer.remSec = 0; handlePhaseComplete(); return; }
+        timer.remSec = rem;
+      }
+      const sec = timer.mode === 'stopwatch' ? timer.elapsedSec : timer.remSec;
+      const txt = `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
+      const el = document.getElementById('dial-time'); if (el) el.textContent = txt;
+      const md = document.getElementById('mini-dock-time'); if (md) md.textContent = txt;
+    }
+    window.toggleTimer = () => {
+      if (timer.running) { pauseTimer(); render(); updateMiniDock(); return; }
+      unlockAudio(); timer.running = true; timer.startedAt = Date.now();
+      if (timer.mode !== 'stopwatch') timer.targetEndAt = timer.startedAt + timer.remSec * 1000;
+      timerRAF = setInterval(syncWallClock, 250); render(); updateMiniDock();
+    };
+    function handlePhaseComplete() {
+      if (timer.mode === 'hiit') {
+        const hs = state.hiitSettings;
+        if (timer.phase === 'warmup') { timer.phase = 'work'; timer.remSec = hs.workSec; playTone(880, 0.18, 'triangle', 0.15); }
+        else if (timer.phase === 'work') { if (timer.round >= hs.rounds) { finishTimerSession(true); return; } timer.phase = 'rest'; timer.remSec = hs.restSec; playTone(440, 0.25, 'sine', 0.14); }
+        else { timer.round++; timer.phase = 'work'; timer.remSec = hs.workSec; playTone(880, 0.18, 'triangle', 0.15); }
+        timer.startedAt = Date.now(); timer.targetEndAt = timer.startedAt + timer.remSec * 1000; render(); updateMiniDock(); return;
+      }
+      if (timer.mode === 'pomodoro') {
+        const ps = state.pomoSettings;
+        if (timer.phase === 'focus') {
+          logSessionMinutes(ps.focusMin); timer.pomoCount++;
+          const isLong = timer.pomoCount % ps.cycles === 0;
+          timer.phase = isLong ? 'long' : 'short'; timer.remSec = (isLong ? ps.longMin : ps.shortMin) * 60;
+          playAlarmChime();
+          if (ps.autoBreak) { timer.startedAt = Date.now(); timer.targetEndAt = timer.startedAt + timer.remSec * 1000; } else pauseTimer();
+        } else {
+          timer.phase = 'focus'; timer.remSec = ps.focusMin * 60; playTone(720, 0.25, 'sine', 0.14);
+          if (ps.autoFocus) { timer.startedAt = Date.now(); timer.targetEndAt = timer.startedAt + timer.remSec * 1000; } else pauseTimer();
+        }
+        render(); updateMiniDock(); return;
+      }
+      finishTimerSession(true);
+    }
+    function logSessionMinutes(mins) {
+      let listId = 'personal', title = 'Focus Session';
+      if (timer.linkKind === 'habit' && timer.linkId) {
+        const h = state.habits.find(x => x.id === timer.linkId);
+        if (h) {
+          listId = h.listId; title = h.title;
+          if (!state.logs[TODAY]) state.logs[TODAY] = {};
+          const cur = state.logs[TODAY][h.id] || { value: 0 };
+          const next = (cur.value || 0) + mins;
+          state.logs[TODAY][h.id] = { ...cur, status: next >= (h.target || 1) ? 'done' : 'partial', value: next };
+        }
+      } else if (timer.linkKind === 'task' && timer.linkId) {
+        const t = state.tasks.find(x => x.id === timer.linkId);
+        if (t) { listId = t.listId; title = t.title; }
+      }
+      state.focusSessions.push({ id: uid(), date: TODAY, minutes: Math.max(1, mins), listId, title, mode: timer.mode });
+      saveState(); showToast(`Logged ${Math.max(1, mins)}m to ${title}`, false);
+    }
+    window.finishTimerSession = () => { pauseTimer(); const mins = Math.max(1, Math.round(timer.elapsedSec / 60)); playAlarmChime(); logSessionMinutes(mins); setTimerMode(timer.mode); };
+    window.setAmbientSound = (type) => {
+      timer.ambient = type;
+      if (ambSrc) { try { ambSrc.stop(); ambSrc.disconnect(); } catch (_) {} ambSrc = null; }
+      if (type !== 'off') {
+        try {
+          unlockAudio();
+          const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            if (type === 'brown') { d[i] = (last + 0.02 * w) / 1.02; last = d[i]; d[i] *= 2.8; }
+            else if (type === 'pink') { b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048; d[i] = (b0 + b1 + b2 + w * 0.18) * 0.5; }
+            else d[i] = w * 0.2;
+          }
+          const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = type === 'brown' ? 320 : type === 'rain' ? 1000 : 1800;
+          ambGain = audioCtx.createGain(); ambGain.gain.value = timer.volume;
+          src.connect(flt); flt.connect(ambGain); ambGain.connect(audioCtx.destination); src.start(); ambSrc = src;
+        } catch (_) {}
+      }
+      render();
+    };
+    function updateMiniDock() {
+      const dock = document.getElementById('mini-dock');
+      const show = (timer.running || timer.elapsedSec > 0) && activeTab !== 'focus';
+      dock.classList.toggle('hidden', !show);
+      if (!show) return;
+      const sec = timer.mode === 'stopwatch' ? timer.elapsedSec : timer.remSec;
+      dock.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:var(--vermilion);"></span>
+        <span style="font-size:11.5px; cursor:pointer;" onclick="switchTab('focus')">${timer.mode === 'hiit' ? `HIIT R${timer.round}` : timer.phase.toUpperCase()}</span>
+        <span id="mini-dock-time" class="mono" style="font-size:12px;">${pad(Math.floor(sec / 60))}:${pad(sec % 60)}</span>
+        <button class="mini-btn" onclick="toggleTimer()">${timer.running ? 'Pause' : 'Resume'}</button>
+        <button class="mini-btn" onclick="finishTimerSession()">Log</button>`;
+    }
+
+    // Bounded Swipe Engine
+    let openSwipeKey = null, lastSwipeAt = 0, activeGesture = null;
+    function applySwipeVisual(wrap, offsetX, dragging) {
+      const fg = wrap.querySelector('.swipe-fg'), uL = wrap.querySelector('.swipe-underlay-left'), uR = wrap.querySelector('.swipe-underlay-right');
+      if (!fg) return;
+      fg.classList.toggle('dragging', dragging);
+      fg.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+      if (uL) uL.classList.toggle('visible', offsetX > 2);
+      if (uR) uR.classList.toggle('visible', offsetX < -2);
+    }
+    function closeOpenSwipe(exceptKey = null) {
+      if (!openSwipeKey || openSwipeKey === exceptKey) return;
+      const prev = document.querySelector(`.swipe-wrapper[data-swipe-key="${openSwipeKey}"]`);
+      if (prev) applySwipeVisual(prev, 0, false);
+      openSwipeKey = null;
+    }
+    document.addEventListener('pointerdown', (e) => { if (openSwipeKey && e.target.closest('.swipe-wrapper')?.dataset.swipeKey !== openSwipeKey) closeOpenSwipe(); }, { passive: true });
+    window.addEventListener('scroll', () => { if (openSwipeKey) closeOpenSwipe(); }, { passive: true });
+
+    window.onCardTouchStart = (e, key, kind, id) => {
+      if (e.target.closest('button, input, select')) return;
+      const t = e.touches ? e.touches[0] : e;
+      closeOpenSwipe(key);
+      const wrap = e.currentTarget.closest('.swipe-wrapper');
+      const startOffset = openSwipeKey === key ? -136 : 0;
+      activeGesture = { key, kind, id, wrap, startX: t.clientX, startY: t.clientY, startOffset, offsetX: startOffset, locked: null };
+    };
+    window.onCardTouchMove = (e) => {
+      if (!activeGesture) return;
+      const t = e.touches ? e.touches[0] : e;
+      const dx = t.clientX - activeGesture.startX, dy = t.clientY - activeGesture.startY;
+      if (!activeGesture.locked) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.1) { activeGesture = null; return; }
+        if (Math.abs(dx) > Math.abs(dy) * 1.25) activeGesture.locked = 'h'; else return;
+      }
+      if (activeGesture.locked === 'h') {
+        if (e.cancelable) e.preventDefault();
+        activeGesture.offsetX = Math.max(-136, Math.min(92, activeGesture.startOffset + dx));
+        applySwipeVisual(activeGesture.wrap, activeGesture.offsetX, true);
+      }
+    };
+    window.onCardTouchEnd = () => {
+      if (!activeGesture) return;
+      const g = activeGesture; activeGesture = null;
+      if (g.locked !== 'h') return;
+      lastSwipeAt = Date.now();
+      if (g.offsetX >= 64) {
+        applySwipeVisual(g.wrap, 0, false); openSwipeKey = null;
+        if (g.kind === 'habit') setHabitStatus(g.id, selectedDate, 'done');
+        else if (g.kind === 'task') toggleTask(null, g.id);
+        else if (g.kind === 'recurring_task') toggleRecurringTask(null, g.id);
+      } else if (g.offsetX <= -56) {
+        applySwipeVisual(g.wrap, -136, false); openSwipeKey = g.key;
+      } else {
+        applySwipeVisual(g.wrap, 0, false); if (openSwipeKey === g.key) openSwipeKey = null;
+      }
+    };
+    function handleCardTap(kind, id) { if (Date.now() - lastSwipeAt < 260) return; if (openSwipeKey) { closeOpenSwipe(); return; } openInspector(kind, id); }
+
+    // =========================================================================
+    // 7. STATE MUTATIONS
+    // =========================================================================
+    window.setHabitStatus = (hId, dStr, status, reason = '') => {
+      const h = state.habits.find(x => x.id === hId); if (!h) return;
+      pushUndo('Update habit');
+      if (!state.logs[dStr]) state.logs[dStr] = {};
+      if (status === 'pending') delete state.logs[dStr][hId];
+      else {
+        const cur = state.logs[dStr][hId] || {};
+        const nextLog = { ...cur, status, reason: reason || cur.reason || '' };
+        if (h.type === 'timer' && status === 'done') nextLog.value = Math.max(cur.value || 0, h.target || 30);
+        if (h.type === 'checklist' && status === 'done') nextLog.checkedSteps = (h.steps || []).map((_, i) => i);
+        state.logs[dStr][hId] = nextLog;
+        if (status === 'done') playTone(680, 0.06, 'triangle', 0.06);
+      }
+      closeOpenSwipe(); saveState(); render();
+      showToast(status === 'done' ? `Completed: ${h.title}` : status === 'skipped' ? `Skipped: ${h.title}` : status === 'failed' ? `Logged fail: ${h.title}` : `Reset: ${h.title}`, true);
+    };
+    window.toggleHabitCheck = (e, hId, dStr) => { if (e) e.stopPropagation(); const h = state.habits.find(x => x.id === hId); if (h) setHabitStatus(hId, dStr, getHabitStatus(h, dStr) === 'done' ? 'pending' : 'done'); };
+    window.stepHabitNumeric = (e, hId, delta) => {
+      if (e) e.stopPropagation();
+      const h = state.habits.find(x => x.id === hId); if (!h) return;
+      if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+      const cur = state.logs[selectedDate][hId] || { value: 0 };
+      const next = Math.max(0, Math.round(((cur.value || 0) + delta) * 100) / 100);
+      let status = 'partial';
+      if (h.operator === '<=') status = next > h.target ? 'failed' : 'partial';
+      else if (h.operator === '=') status = next === h.target ? 'done' : (next > h.target ? 'failed' : 'partial');
+      else status = next >= (h.target || 1) ? 'done' : 'partial';
+      state.logs[selectedDate][hId] = { ...cur, status, value: next };
+      if (status === 'done') playTone(680, 0.06, 'triangle', 0.06);
+      saveState(); render();
+    };
+    window.toggleChecklistStep = (e, hId, idx) => {
+      if (e) e.stopPropagation();
+      const h = state.habits.find(x => x.id === hId); if (!h) return;
+      if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+      const cur = state.logs[selectedDate][hId] || { checkedSteps: [] };
+      const s = new Set(cur.checkedSteps || []); if (s.has(idx)) s.delete(idx); else s.add(idx);
+      const arr = Array.from(s);
+      state.logs[selectedDate][hId] = { ...cur, status: arr.length >= (h.steps || []).length ? 'done' : 'partial', checkedSteps: arr };
+      saveState(); render();
+    };
+    window.toggleRecurringTask = (e, rtId, dStr = selectedDate) => {
+      if (e) e.stopPropagation(); pushUndo('Toggle recurring');
+      if (!state.recurringLogs[dStr]) state.recurringLogs[dStr] = {};
+      if (state.recurringLogs[dStr][rtId] === 'done') delete state.recurringLogs[dStr][rtId];
+      else { state.recurringLogs[dStr][rtId] = 'done'; playTone(680, 0.06, 'triangle', 0.06); }
+      closeOpenSwipe(); saveState(); render();
+    };
+    window.toggleTask = (e, tId) => {
+      if (e) e.stopPropagation();
+      const t = state.tasks.find(x => x.id === tId); if (!t) return;
+      pushUndo(`Toggle ${t.title}`); t.completed = !t.completed; t.completedAt = t.completed ? TODAY : null;
+      if (t.completed) playTone(680, 0.06, 'triangle', 0.06);
+      closeOpenSwipe(); saveState(); render();
+      showToast(t.completed ? `Completed: ${t.title}` : `Reopened: ${t.title}`, true);
+    };
+    window.rescheduleTask = (e, tId, newDate) => {
+      if (e) e.stopPropagation();
+      const t = state.tasks.find(x => x.id === tId); if (!t) return;
+      pushUndo('Reschedule'); t.dueDate = newDate; closeOpenSwipe(); saveState(); render();
+      showToast(`Moved to ${newDate === TODAY ? 'Today' : newDate}`, true);
+    };
+    window.rolloverAllOverdue = () => {
+      pushUndo('Move overdue'); let c = 0;
+      state.tasks.forEach(t => { if (!t.completed && t.dueDate && t.dueDate < TODAY) { t.dueDate = TODAY; c++; } });
+      saveState(); render(); showToast(`Moved ${c} overdue task(s) to Today`, true);
+    };
+    window.moveOrder = (e, kind, id, dir) => {
+      if (e) e.stopPropagation();
+      const arr = (kind === 'habit' ? state.habits : state.tasks).sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      const idx = arr.findIndex(x => x.id === id), sw = idx + dir;
+      if (idx < 0 || sw < 0 || sw >= arr.length) return;
+      const tmp = arr[idx].orderIndex; arr[idx].orderIndex = arr[sw].orderIndex; arr[sw].orderIndex = tmp;
+      sortBy = 'manual'; saveState(); render();
+    };
+    window.cycleHabitCell = (hId, dStr) => {
+      const h = state.habits.find(x => x.id === hId);
+      const cur = getHabitStatus(h, dStr);
+      setHabitStatus(hId, dStr, cur === 'pending' ? 'done' : cur === 'done' ? 'skipped' : cur === 'skipped' ? 'failed' : 'pending');
+    };
+
+    // =========================================================================
+    // 8. VIEWS (TODAY, PLAN, FOCUS, MATRIX, MORE)
+    // =========================================================================
+    window.switchTab = (t) => { closeOpenSwipe(); activeTab = t; render(); updateMiniDock(); window.scrollTo({ top: 0 }); };
+
+    function renderNavigation() {
+      const overdueCount = state.tasks.filter(t => !t.completed && t.dueDate && t.dueDate < TODAY).length;
+      const tabs = [
+        { id: 'today', label: 'Today', icon: SVG.today, badge: overdueCount ? `${overdueCount}!` : '', alert: overdueCount > 0 },
+        { id: 'plan', label: 'Plan', icon: SVG.plan, badge: '' },
+        { id: 'focus', label: 'Focus', icon: SVG.focus, badge: timer.running ? 'Live' : '' },
+        { id: 'matrix', label: 'Matrix', icon: SVG.matrix, badge: '' },
+        { id: 'more', label: 'More', icon: SVG.more, badge: '' }
+      ];
+      document.getElementById('desktop-nav').innerHTML = tabs.map(t => `<button class="nav-btn ${activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.icon}<span>${t.label}</span>${t.badge ? `<span class="nav-count ${t.alert ? 'alert' : ''}">${t.badge}</span>` : ''}</button>`).join('');
+      document.getElementById('lists-nav').innerHTML = `<button class="nav-btn ${filterList === 'all' ? 'active' : ''}" onclick="filterList='all'; switchTab('today');"><span class="list-dot" style="background:var(--ink-secondary)"></span><span>All Lists</span></button>` + state.lists.map(l => `<button class="nav-btn ${filterList === l.id ? 'active' : ''}" onclick="filterList='${l.id}'; switchTab('today');"><span class="list-dot" style="background:${l.color}"></span><span>${esc(l.name)}</span></button>`).join('');
+      const tags = new Set(); [...state.habits, ...state.recurringTasks, ...state.tasks].forEach(x => (x.tags || []).forEach(t => tags.add(t)));
+      document.getElementById('tags-cloud').innerHTML = Array.from(tags).map(t => `<button class="tag-pill ${filterTag === t ? 'active' : ''}" onclick="filterTag=(filterTag==='${t}'?'all':'${t}'); switchTab('today');">#${esc(t)}</button>`).join('');
+      document.getElementById('mobile-nav').innerHTML = tabs.map(t => `<button class="m-tab ${activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.icon}<span>${t.label}</span></button>`).join('');
+      updateBellBadge();
+    }
+
+    function renderHabitRow(h) {
+      const st = getHabitStatus(h, selectedDate), log = getLog(h.id, selectedDate) || {}, m = calcHabitMetrics(h), list = getList(h.listId);
+      const period = getPeriodProgress(h, selectedDate), chal = getChallengeBadge(h), exp = expandedIds.has(h.id), key = `h_${h.id}`;
+      let pct = 0, barCls = 'neutral', underNote = '';
+      if (h.type === 'numeric' || h.type === 'timer') {
+        const val = log.value || 0; pct = Math.min(100, Math.round((val / Math.max(1, h.target || 1)) * 100));
+        if (h.operator === '<=') { barCls = val > h.target ? 'vermilion' : val >= h.target * 0.8 ? 'amber' : 'sage'; underNote = val > h.target ? 'Over limit' : 'Under limit'; }
+        else if (h.operator === '=') barCls = val === h.target ? 'sage' : (val > h.target ? 'vermilion' : 'neutral');
+        else barCls = st === 'done' ? 'sage' : 'neutral';
+      } else if (h.type === 'checklist') {
+        pct = Math.round(((log.checkedSteps || []).length / Math.max(1, (h.steps || []).length)) * 100); barCls = st === 'done' ? 'sage' : 'neutral';
+      }
+      const badge = h.polarity === 'quit' ? `<span class="pill vermilion">QUIT</span>` : period ? `<span class="pill slate">${period}</span>` : chal ? `<span class="pill ${chal.overdue ? 'vermilion' : ''}">${chal.text}</span>` : '';
+      let primaryCtrl = '';
+      if (reorderMode) primaryCtrl = `<div class="reorder-btns"><button class="icon-btn" onclick="moveOrder(event,'habit','${h.id}',-1)">${SVG.up}</button><button class="icon-btn" onclick="moveOrder(event,'habit','${h.id}',1)">${SVG.down}</button></div>`;
+      else if (h.type === 'numeric') primaryCtrl = `<div class="stepper" onclick="event.stopPropagation()"><button onclick="stepHabitNumeric(event,'${h.id}',-${h.step || 1})">${SVG.minus}</button><span class="stepper-val">${log.value || 0}/${h.target}${esc(h.unit || '')}</span><button onclick="stepHabitNumeric(event,'${h.id}',${h.step || 1})">${SVG.plus}</button></div>`;
+      else if (h.type === 'timer') primaryCtrl = st === 'done' ? `<span class="pill sage">${log.value || h.target}/${h.target}m</span>` : `<button class="btn btn-sm" onclick="launchFocusFor(event,'habit','${h.id}')">${SVG.play}<span>${log.value || 0}/${h.target}m</span></button>`;
+      else if (h.type === 'checklist') primaryCtrl = `<button class="btn btn-sm" onclick="event.stopPropagation(); expandedIds.has('${h.id}')?expandedIds.delete('${h.id}'):expandedIds.add('${h.id}'); render();">${(log.checkedSteps || []).length}/${(h.steps || []).length} ${SVG.chev}</button>`;
+
+      return `
+        <div class="swipe-wrapper" data-swipe-key="${key}">
+          <div class="swipe-underlay swipe-underlay-left">${SVG.check} Done</div>
+          <div class="swipe-underlay swipe-underlay-right">
+            <button class="tray-btn amber" onclick="event.stopPropagation(); setHabitStatus('${h.id}','${selectedDate}','skipped')">Skip</button>
+            <button class="tray-btn vermilion" onclick="event.stopPropagation(); openFailPrompt('${h.id}','${selectedDate}')">${h.polarity === 'quit' ? 'Slip' : 'Fail'}</button>
+          </div>
+          <div class="swipe-fg" ontouchstart="onCardTouchStart(event,'${key}','habit','${h.id}')" ontouchmove="onCardTouchMove(event)" ontouchend="onCardTouchEnd()">
+            <div class="row-main">
+              <button class="chk round ${st}" onclick="toggleHabitCheck(event,'${h.id}','${selectedDate}')">${st === 'done' ? SVG.check : st === 'skipped' ? SVG.skip : st === 'failed' ? SVG.x : ''}</button>
+              <div class="row-center" onclick="handleCardTap('habit','${h.id}')">
+                <div class="row-line1"><span class="item-title ${st}">${esc(h.title)}</span>${badge}</div>
+                <div class="row-line2">
+                  <span class="list-dot" style="background:${list.color}"></span><span>${esc(list.name)}</span>
+                  ${h.time ? `<span class="mono">${h.time}</span>` : ''}
+                  ${underNote ? `<span style="color:${barCls === 'vermilion' ? 'var(--vermilion)' : 'var(--sage)'};">${underNote}</span>` : `<span class="mono">${m.streak}d · ${m.strength}%</span>`}
+                </div>
+              </div>
+              <div class="row-right">
+                ${primaryCtrl}
+                <div class="desktop-actions" onclick="event.stopPropagation()">
+                  <button class="btn btn-ghost btn-sm" onclick="setHabitStatus('${h.id}','${selectedDate}','${st === 'skipped' ? 'pending' : 'skipped'}')">Skip</button>
+                  <button class="icon-btn" onclick="openFailPrompt('${h.id}','${selectedDate}')">${SVG.x}</button>
+                </div>
+              </div>
+            </div>
+            ${pct > 0 ? `<div class="edge-bar ${barCls}" style="width:${pct}%"></div>` : ''}
+            ${h.type === 'checklist' && exp ? `<div class="sub-wrap">${(h.steps || []).map((step, idx) => { const ck = (log.checkedSteps || []).includes(idx); return `<div class="sub-item ${ck ? 'done' : ''}" onclick="toggleChecklistStep(event,'${h.id}',${idx})"><span class="chk square ${ck ? 'done' : ''}" style="width:16px;height:16px;">${ck ? SVG.check : ''}</span><span>${esc(step)}</span></div>`; }).join('')}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderTaskRow(t) {
+      const list = getList(t.listId), chal = getChallengeBadge(t), key = `t_${t.id}`;
+      return `
+        <div class="swipe-wrapper" data-swipe-key="${key}">
+          <div class="swipe-underlay swipe-underlay-left">${SVG.check} Done</div>
+          <div class="swipe-underlay swipe-underlay-right">
+            <button class="tray-btn slate" onclick="rescheduleTask(event,'${t.id}','${addDays(TODAY, 1)}')">Tmrw</button>
+            <button class="tray-btn vermilion" onclick="event.stopPropagation(); deleteEntity('task','${t.id}')">Del</button>
+          </div>
+          <div class="swipe-fg" ontouchstart="onCardTouchStart(event,'${key}','task','${t.id}')" ontouchmove="onCardTouchMove(event)" ontouchend="onCardTouchEnd()">
+            ${t.priority && t.priority !== 'P4' ? `<div class="p-strip ${t.priority}"></div>` : ''}
+            <div class="row-main">
+              <button class="chk square ${t.completed ? 'done' : ''}" onclick="toggleTask(event,'${t.id}')">${t.completed ? SVG.check : ''}</button>
+              <div class="row-center" onclick="handleCardTap('task','${t.id}')">
+                <div class="row-line1"><span class="item-title ${t.completed ? 'done' : ''}">${esc(t.title)}</span>${chal ? `<span class="pill ${chal.overdue ? 'vermilion' : ''}">${chal.text}</span>` : ''}</div>
+                <div class="row-line2"><span class="list-dot" style="background:${list.color}"></span><span>${esc(list.name)}</span><span class="mono">${t.priority}</span>${t.time ? `<span class="mono">${t.time}</span>` : ''}</div>
+              </div>
+              <div class="row-right">
+                ${reorderMode ? `<div class="reorder-btns"><button class="icon-btn" onclick="moveOrder(event,'task','${t.id}',-1)">${SVG.up}</button><button class="icon-btn" onclick="moveOrder(event,'task','${t.id}',1)">${SVG.down}</button></div>` : `<button class="icon-btn" onclick="launchFocusFor(event,'task','${t.id}')">${SVG.play}</button>`}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderTodayView() {
+      const overdue = state.tasks.filter(t => !t.completed && t.dueDate && t.dueDate < TODAY);
+      const dt = parseD(selectedDate);
+      const title = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      let strip = '';
+      for (let i = -3; i <= 3; i++) {
+        const d = addDays(selectedDate, i), o = parseD(d);
+        strip += `<button class="day-pill ${d === selectedDate ? 'active' : ''}" onclick="selectedDate='${d}'; closeOpenSwipe(); render();"><span class="eyebrow" style="font-size:10px;">${o.toLocaleDateString('en-US',{weekday:'narrow'})}</span><span class="tabular" style="font-weight:500; margin-top:2px;">${o.getDate()}</span><span class="day-pill-dot"></span></button>`;
+      }
+
+      let habits = state.habits.filter(h => !h.paused && !h.archived && isRecurringOn(h.recurrence, selectedDate));
+      let recs = state.recurringTasks.filter(rt => isRecurringOn(rt.recurrence, selectedDate));
+      let tasks = state.tasks.filter(t => t.dueDate === selectedDate);
+      const totalDay = habits.length + tasks.length;
+      const doneDay = habits.filter(h => getHabitStatus(h, selectedDate) === 'done').length + tasks.filter(t => t.completed).length;
+      const dayPct = totalDay ? Math.round((doneDay / totalDay) * 100) : 0;
+
+      if (filterList !== 'all') { habits = habits.filter(h => h.listId === filterList); recs = recs.filter(r => r.listId === filterList); tasks = tasks.filter(t => t.listId === filterList); }
+      if (filterTag !== 'all') { habits = habits.filter(h => (h.tags || []).includes(filterTag)); tasks = tasks.filter(t => (t.tags || []).includes(filterTag)); }
+      if (filterPriority !== 'all') tasks = tasks.filter(t => t.priority === filterPriority);
+      if (hideCompleted) { habits = habits.filter(h => getHabitStatus(h, selectedDate) !== 'done'); tasks = tasks.filter(t => !t.completed); }
+      if (sortBy === 'manual') { habits.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)); tasks.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)); }
+      else if (sortBy === 'time') { habits.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99')); tasks.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99')); }
+      else if (sortBy === 'priority') tasks.sort((a, b) => (a.priority || 'P4').localeCompare(b.priority || 'P4'));
+      else if (sortBy === 'strength') habits.sort((a, b) => calcHabitMetrics(b).strength - calcHabitMetrics(a).strength);
+
+      return `
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">${title}</h1>
+            ${selectedDate !== TODAY ? `<button class="btn-ghost btn-sm" style="padding:0;" onclick="selectedDate='${TODAY}'; render();">Return to Today</button>` : ''}
+          </div>
+          <span class="mono" style="font-size:12px; color:var(--ink-secondary);">${doneDay}/${totalDay} · ${dayPct}%</span>
+        </div>
+        <div class="day-progress-bar"><div class="day-progress-fill" style="width:${dayPct}%"></div></div>
+
+        ${overdue.length && selectedDate === TODAY ? `
+          <div class="overdue-box">
+            <div class="overdue-head">
+              <div style="display:flex; align-items:center; gap:6px;"><span class="eyebrow" style="color:var(--vermilion);">OVERDUE</span><span class="pill vermilion">${overdue.length}</span></div>
+              <button class="btn btn-primary btn-sm" onclick="rolloverAllOverdue()">Move all to Today</button>
+            </div>
+            ${overdue.map(t => `<div class="overdue-row">
+              <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;"><button class="chk square" onclick="toggleTask(event,'${t.id}')"></button><div style="min-width:0; cursor:pointer;" onclick="openInspector('task','${t.id}')"><div class="item-title">${esc(t.title)}</div><div class="mono" style="font-size:11px; color:var(--vermilion);">Due ${t.dueDate} · ${t.priority}</div></div></div>
+              <div style="display:flex; gap:4px; flex-shrink:0;"><button class="btn btn-sm" onclick="rescheduleTask(event,'${t.id}','${TODAY}')">Today</button><button class="btn btn-sm" onclick="rescheduleTask(event,'${t.id}','${addDays(TODAY, 1)}')">Tmrw</button></div>
+            </div>`).join('')}
+          </div>` : ''}
+
+        <div class="date-strip">${strip}</div>
+
+        <div class="quick-box">
+          <div class="quick-row">
+            <input id="today-q-inp" type="text" placeholder='Quick add: "Gym 4x/wk 6pm #health"' oninput="onTodayQuickInput()" onkeydown="if(event.key==='Enter') submitTodayQuick()" />
+            <button class="btn btn-sm" onclick="submitTodayQuick()">Add</button>
+          </div>
+          <div id="today-nlp" class="nlp-bar hidden"></div>
+        </div>
+
+        <div class="filter-strip">
+          <select onchange="filterList=this.value; render();"><option value="all" ${filterList==='all'?'selected':''}>List: All</option>${state.lists.map(l => `<option value="${l.id}" ${filterList===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select>
+          <select onchange="filterPriority=this.value; render();"><option value="all" ${filterPriority==='all'?'selected':''}>Priority: All</option>${['P1','P2','P3','P4'].map(p => `<option value="${p}" ${filterPriority===p?'selected':''}>${p}</option>`).join('')}</select>
+          <select onchange="sortBy=this.value; render();"><option value="manual" ${sortBy==='manual'?'selected':''}>Sort: Manual</option><option value="time" ${sortBy==='time'?'selected':''}>Sort: Time</option><option value="priority" ${sortBy==='priority'?'selected':''}>Sort: Priority</option><option value="strength" ${sortBy==='strength'?'selected':''}>Sort: Strength</option></select>
+          <button class="${hideCompleted ? 'active' : ''}" onclick="hideCompleted=!hideCompleted; render();">Hide Done</button>
+          <button class="${reorderMode ? 'active' : ''}" onclick="reorderMode=!reorderMode; render();">Reorder</button>
+        </div>
+
+        <div class="section-row" style="padding:6px 2px;"><span class="eyebrow">HABITS</span><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${habits.length}</span></div>
+        <div class="card" style="margin-bottom:14px;">${habits.length ? habits.map(renderHabitRow).join('') : `<div style="padding:20px; text-align:center; font-size:12.5px; color:var(--ink-secondary);">No habits scheduled.</div>`}</div>
+
+        ${recs.length ? `
+          <div class="section-row" style="padding:4px 2px 6px;"><span class="eyebrow">RECURRING</span><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${recs.length}</span></div>
+          <div class="card" style="margin-bottom:14px;">${recs.map(rt => {
+            const done = state.recurringLogs[selectedDate]?.[rt.id] === 'done', list = getList(rt.listId);
+            return `<div class="swipe-wrapper"><div class="swipe-fg"><div class="row-main"><button class="chk square ${done ? 'done' : ''}" onclick="toggleRecurringTask(event,'${rt.id}','${selectedDate}')">${done ? SVG.check : ''}</button><div class="row-center" onclick="handleCardTap('recurring_task','${rt.id}')"><div class="row-line1"><span class="item-title ${done ? 'done' : ''}">${esc(rt.title)}</span><span class="pill">Recurring</span></div><div class="row-line2"><span class="list-dot" style="background:${list.color}"></span><span>${esc(list.name)}</span>${rt.time ? `<span class="mono">${rt.time}</span>` : ''}</div></div></div></div></div>`;
+          }).join('')}</div>` : ''}
+
+        <div class="section-row" style="padding:4px 2px 6px;"><span class="eyebrow">TASKS</span><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${tasks.length}</span></div>
+        <div class="card">${tasks.length ? tasks.map(renderTaskRow).join('') : `<div style="padding:20px; text-align:center; font-size:12.5px; color:var(--ink-secondary);">No tasks for this day.</div>`}</div>`;
+    }
+
+    function renderPlanView() {
+      let body = '';
+      if (planSub === 'matrix7') {
+        const cols = []; for (let i = 6; i >= 0; i--) cols.push(addDays(selectedDate, -i));
+        const habits = state.habits.filter(h => !h.paused && !h.archived);
+        body = `<div class="card"><div class="matrix7-scroll"><table class="matrix7-table"><thead><tr><th>Habit</th>${cols.map(d => `<th class="mono" style="font-size:10.5px;">${parseD(d).toLocaleDateString('en-US',{weekday:'narrow'})}<br/>${parseD(d).getDate()}</th>`).join('')}</tr></thead><tbody>${habits.map(h => `<tr><td onclick="openInspector('habit','${h.id}')" style="cursor:pointer;"><span class="matrix7-title">${esc(h.title)}</span></td>${cols.map(d => { const st = getHabitStatus(h, d); return `<td><button class="m-tap ${st}" onclick="cycleHabitCell('${h.id}','${d}')">${st === 'done' ? SVG.check : st === 'skipped' ? SVG.skip : st === 'failed' ? SVG.x : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+      } else if (planSub === 'timeline') {
+        const hs = state.habits.filter(h => !h.paused && !h.archived && isRecurringOn(h.recurrence, selectedDate));
+        const ts = state.tasks.filter(t => t.dueDate === selectedDate);
+        const unsched = [...hs.filter(h => !h.time), ...ts.filter(t => !t.time && !t.completed)];
+        const sched = [...hs.filter(h => h.time), ...ts.filter(t => t.time)];
+        let slots = '';
+        for (let h = 6; h <= 23; h++) for (let m of [0, 30]) { if (h === 23 && m === 30) continue; const tStr = `${pad(h)}:${pad(m)}`; slots += `<div class="tl-slot" onclick="quickCreateAtSlot('${tStr}')"><div class="tl-lbl">${m === 0 ? tStr : ''}</div><div class="tl-line ${m === 30 ? 'half' : ''}"></div></div>`; }
+        const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), nowTop = ((nowMin - 360) / 30) * 26 + 12;
+        const blocks = sched.map(it => {
+          const [hh, mm] = it.time.split(':').map(Number), sMin = hh * 60 + mm;
+          if (sMin < 360 || sMin > 23 * 60) return '';
+          const top = ((sMin - 360) / 30) * 26 + 12, hPx = Math.max(26, ((it.duration || 30) / 30) * 26 - 2);
+          return `<div class="tl-block ${it.kind}" style="top:${top}px; height:${hPx}px;" onclick="openSchedModal('${it.kind}','${it.id}')"><span style="font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><span class="mono" style="color:var(--ink-secondary); margin-right:5px;">${it.time}</span>${esc(it.title)}</span><span class="mono" style="font-size:10.5px; color:var(--ink-secondary);">${it.duration || 30}m</span></div>`;
+        }).join('');
+        body = `<div class="tl-layout"><div class="panel" style="margin:0;"><div class="eyebrow" style="margin-bottom:8px;">Unscheduled (${unsched.length})</div><div style="display:flex; flex-direction:column; gap:6px;">${unsched.map(u => `<button style="text-align:left; padding:8px 10px; border:1px solid var(--hairline); border-radius:var(--r-sm); background:var(--bg-canvas); font-size:12.5px; display:flex; justify-content:space-between;" onclick="openSchedModal('${u.kind}','${u.id}')"><span>${esc(u.title)}</span><span class="mono" style="color:var(--ink-secondary);">${u.duration || 30}m</span></button>`).join('') || `<span style="font-size:12px; color:var(--text-muted);">All scheduled.</span>`}</div></div><div class="tl-canvas">${slots}${selectedDate === TODAY && nowMin >= 360 && nowMin <= 1410 ? `<div class="now-line" style="top:${nowTop}px;"></div>` : ''}${blocks}</div></div>`;
+      } else if (planSub === 'month') {
+        const y = calMonthCursor.getFullYear(), m = calMonthCursor.getMonth(), startCell = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+        let cells = '';
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startCell.getFullYear(), startCell.getMonth(), startCell.getDate() + i), ds = dateStr(cur);
+          const hDone = state.habits.filter(h => getHabitStatus(h, ds) === 'done').length, tCnt = state.tasks.filter(t => t.dueDate === ds).length;
+          cells += `<div class="cal-c ${cur.getMonth() !== m ? 'other' : ''} ${ds === TODAY ? 'today' : ''} ${ds === selectedDate ? 'selected' : ''}" onclick="selectedDate='${ds}'; render();"><span class="cal-n mono" style="font-size:11px;">${cur.getDate()}</span><div class="cal-dots">${hDone ? `<span class="cal-dot" style="background:var(--sage);"></span>` : ''}${tCnt ? `<span class="cal-dot" style="background:var(--slate);"></span>` : ''}</div></div>`;
+        }
+        body = `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px;"><span style="font-weight:600; font-size:13.5px;">${calMonthCursor.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</span><div style="display:flex; gap:5px;"><button class="btn btn-sm" onclick="calMonthCursor=new Date(calMonthCursor.getFullYear(),calMonthCursor.getMonth()-1,1); render();">Prev</button><button class="btn btn-sm" onclick="calMonthCursor=new Date(parseD(TODAY).getFullYear(),parseD(TODAY).getMonth(),1); selectedDate=TODAY; render();">Today</button><button class="btn btn-sm" onclick="calMonthCursor=new Date(calMonthCursor.getFullYear(),calMonthCursor.getMonth()+1,1); render();">Next</button></div></div><div class="cal-grid">${['S','M','T','W','T','F','S'].map(d => `<div class="cal-h">${d}</div>`).join('')}${cells}</div></div>`;
+      } else if (planSub === 'inbox') {
+        const undated = state.tasks.filter(t => !t.completed && t.dueDate === null);
+        body = `<div class="card">${undated.length ? undated.map(t => `<div class="overdue-row"><div style="display:flex; align-items:center; gap:9px; flex:1;" onclick="openInspector('task','${t.id}')"><button class="chk square" onclick="toggleTask(event,'${t.id}')"></button><span class="item-title">${esc(t.title)}</span></div><div style="display:flex; gap:5px;"><button class="btn btn-sm" onclick="rescheduleTask(event,'${t.id}','${TODAY}')">Today</button><button class="btn btn-sm" onclick="rescheduleTask(event,'${t.id}','${addDays(TODAY, 1)}')">Tmrw</button></div></div>`).join('') : `<div style="padding:24px; text-align:center; font-size:12.5px; color:var(--ink-secondary);">Inbox zero.</div>`}</div>`;
+      } else {
+        let up = '';
+        for (let i = 0; i < 7; i++) {
+          const d = addDays(TODAY, i), lbl = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : parseD(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+          const list = state.tasks.filter(t => !t.completed && t.dueDate === d);
+          up += `<div class="section-row" style="padding:8px 2px 4px;"><span class="eyebrow">${lbl}</span><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${d}</span></div><div class="card" style="margin-bottom:10px;">${list.length ? list.map(renderTaskRow).join('') : `<div style="padding:12px 14px; font-size:12px; color:var(--text-muted);">Clear</div>`}</div>`;
+        }
+        body = up;
+      }
+      return `<div class="view-head"><h1 class="view-title">Plan</h1><div class="segmented">${[['timeline','Timeline'],['month','Month'],['matrix7','Weekly Grid'],['upcoming','Upcoming'],['inbox','Inbox']].map(([k, l]) => `<button class="${planSub === k ? 'active' : ''}" onclick="planSub='${k}'; render();">${l}</button>`).join('')}</div></div>${body}`;
+    }
+
+    function renderFocusBreakdown() {
+      const daysBack = breakdownRange === 'today' ? 0 : breakdownRange === '7d' ? 6 : 29, cutoff = addDays(TODAY, -daysBack);
+      const byList = {}; state.focusSessions.filter(s => s.date >= cutoff).forEach(s => { byList[s.listId] = (byList[s.listId] || 0) + s.minutes; });
+      const entries = Object.entries(byList).sort((a, b) => b[1] - a[1]), maxM = Math.max(1, ...entries.map(e => e[1]));
+      return `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><span class="eyebrow">Focus Breakdown</span><div class="segmented">${['today','7d','30d'].map(r => `<button class="${breakdownRange === r ? 'active' : ''}" onclick="breakdownRange='${r}'; render();">${r.toUpperCase()}</button>`).join('')}</div></div>${entries.length ? entries.map(([lid, mins]) => { const l = getList(lid); return `<div style="margin-bottom:8px;"><div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;"><span>${esc(l.name)}</span><span class="mono">${mins}m</span></div><div style="height:6px; background:var(--bg-muted); border-radius:3px; overflow:hidden;"><div style="height:100%; width:${Math.round((mins / maxM) * 100)}%; background:${l.color};"></div></div></div>`; }).join('') : `<div style="font-size:12px; color:var(--text-muted);">No sessions logged.</div>`}`;
+    }
+
+    function renderFocusView() {
+      const sec = timer.mode === 'stopwatch' ? timer.elapsedSec : timer.remSec;
+      const ringColor = timer.mode === 'hiit' ? (timer.phase === 'work' ? 'var(--vermilion)' : timer.phase === 'rest' ? 'var(--sage)' : 'var(--amber)') : 'var(--slate)';
+      const phaseTxt = timer.mode === 'hiit' ? `${timer.phase.toUpperCase()} · R${timer.round}/${state.hiitSettings.rounds}` : timer.phase.toUpperCase();
+      const linkVal = timer.linkKind && timer.linkId ? `${timer.linkKind}:${timer.linkId}` : '';
+      return `
+        <div class="focus-wrap">
+          <div class="segmented">${[['pomodoro','Pomodoro'],['hiit','HIIT'],['countdown','Countdown'],['stopwatch','Stopwatch']].map(([m, l]) => `<button class="${timer.mode === m ? 'active' : ''}" onclick="setTimerMode('${m}')">${l}</button>`).join('')}</div>
+          <div class="dial-wrap"><svg class="dial-svg" width="248" height="248" viewBox="0 0 248 248"><circle cx="124" cy="124" r="116" fill="none" stroke="var(--hairline)" stroke-width="2" /><circle cx="124" cy="124" r="116" fill="none" stroke="${ringColor}" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 124 124)" /></svg><div><div id="dial-time" class="dial-time">${pad(Math.floor(sec / 60))}:${pad(sec % 60)}</div><div class="dial-sub">${phaseTxt}</div></div></div>
+          <div style="display:flex; gap:8px;"><button class="btn btn-primary" style="min-width:104px; padding:8px 16px;" onclick="toggleTimer()">${timer.running ? 'Pause' : 'Start'}</button><button class="btn" onclick="setTimerMode(timer.mode)">Reset</button>${timer.elapsedSec > 0 ? `<button class="btn" onclick="finishTimerSession()">Log</button>` : ''}</div>
+          <div class="focus-grid">
+            <div class="panel" style="margin:0;">
+              <div class="eyebrow" style="margin-bottom:10px;">Settings</div>
+              ${timer.mode === 'pomodoro' ? `<div class="f3" style="margin-bottom:10px;"><div class="field"><label>Focus</label><input type="number" min="1" value="${state.pomoSettings.focusMin}" onchange="state.pomoSettings.focusMin=+this.value||25; saveState(); setTimerMode('pomodoro');" /></div><div class="field"><label>Short</label><input type="number" min="1" value="${state.pomoSettings.shortMin}" onchange="state.pomoSettings.shortMin=+this.value||5; saveState();" /></div><div class="field"><label>Long</label><input type="number" min="1" value="${state.pomoSettings.longMin}" onchange="state.pomoSettings.longMin=+this.value||15; saveState();" /></div></div>` : ''}
+              ${timer.mode === 'hiit' ? `<div class="f2" style="margin-bottom:10px;"><div class="field"><label>Warmup (s)</label><input type="number" min="0" value="${state.hiitSettings.warmupSec}" onchange="state.hiitSettings.warmupSec=+this.value||0; saveState(); setTimerMode('hiit');" /></div><div class="field"><label>Work (s)</label><input type="number" min="5" value="${state.hiitSettings.workSec}" onchange="state.hiitSettings.workSec=+this.value||45; saveState(); setTimerMode('hiit');" /></div><div class="field"><label>Rest (s)</label><input type="number" min="5" value="${state.hiitSettings.restSec}" onchange="state.hiitSettings.restSec=+this.value||15; saveState(); setTimerMode('hiit');" /></div><div class="field"><label>Rounds</label><input type="number" min="1" value="${state.hiitSettings.rounds}" onchange="state.hiitSettings.rounds=+this.value||8; saveState(); setTimerMode('hiit');" /></div></div>` : ''}
+              <div class="f2"><div class="field"><label>Link Item</label><select onchange="if(!this.value){timer.linkKind='';timer.linkId='';}else{const[k,i]=this.value.split(':');timer.linkKind=k;timer.linkId=i;}"><option value="">Unlinked</option>${state.habits.filter(h => !h.archived).map(h => `<option value="habit:${h.id}" ${linkVal === `habit:${h.id}` ? 'selected' : ''}>${esc(h.title)}</option>`).join('')}${state.tasks.filter(t => !t.completed).map(t => `<option value="task:${t.id}" ${linkVal === `task:${t.id}` ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></div><div class="field"><label>Soundscape</label><select onchange="setAmbientSound(this.value)"><option value="off" ${timer.ambient === 'off' ? 'selected' : ''}>Off</option><option value="brown" ${timer.ambient === 'brown' ? 'selected' : ''}>Brown Noise</option><option value="rain" ${timer.ambient === 'rain' ? 'selected' : ''}>Soft Rain</option><option value="pink" ${timer.ambient === 'pink' ? 'selected' : ''}>Pink Noise</option></select></div></div>
+            </div>
+            <div class="panel" style="margin:0;">${renderFocusBreakdown()}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderMatrixView() {
+      const quads = [
+        { id: 'Q1', title: 'Q1 · Do First', sub: 'Urgent & Important', u: true, i: true, color: 'var(--vermilion)' },
+        { id: 'Q2', title: 'Q2 · Schedule', sub: 'Not Urgent & Important', u: false, i: true, color: 'var(--slate)' },
+        { id: 'Q3', title: 'Q3 · Delegate', sub: 'Urgent & Not Important', u: true, i: false, color: 'var(--amber)' },
+        { id: 'Q4', title: 'Q4 · Eliminate', sub: 'Not Urgent & Not Important', u: false, i: false, color: 'var(--ink-secondary)' }
+      ];
+      const active = state.tasks.filter(t => !t.completed);
+      return `<div class="view-head"><div><h1 class="view-title">Matrix</h1><div class="view-sub">Tap Q1–Q4 on any task to move quadrants</div></div></div><div class="matrix-grid">${quads.map(q => {
+        const list = active.filter(t => !!t.urgent === q.u && !!t.important === q.i);
+        return `<div class="quad"><div class="quad-head"><div><div style="font-size:13px; font-weight:600; color:${q.color};">${q.title}</div><div style="font-size:11px; color:var(--ink-secondary);">${q.sub}</div></div><span class="mono" style="font-size:11px;">${list.length}</span></div><div class="quad-list">${list.map(t => `<div class="quad-item"><div style="display:flex; align-items:center; gap:8px;"><button class="chk square" onclick="toggleTask(event,'${t.id}')"></button><span class="item-title" style="flex:1; cursor:pointer;" onclick="openInspector('task','${t.id}')">${esc(t.title)}</span></div><div style="display:flex; justify-content:space-between; align-items:center;"><span class="mono" style="font-size:10.5px; color:var(--ink-secondary);">${t.dueDate || 'Inbox'}</span><div class="q-pills">${quads.map(oq => `<button class="q-pill ${oq.id === q.id ? 'active' : ''}" onclick="moveTaskQuad('${t.id}',${oq.u},${oq.i})">${oq.id}</button>`).join('')}</div></div></div>`).join('')}</div></div>`;
+      }).join('')}</div>`;
+    }
+    window.moveTaskQuad = (tId, u, i) => { const t = state.tasks.find(x => x.id === tId); if (!t) return; t.urgent = u; t.important = i; t.priority = u && i ? 'P1' : i ? 'P2' : u ? 'P3' : 'P4'; saveState(); render(); };
+
+    function renderMoreView() {
+      let body = '';
+      if (moreSub === 'insights') {
+        const active = state.habits.filter(h => !h.archived), metrics = active.map(h => ({ h, ...calcHabitMetrics(h) }));
+        const avgStr = metrics.length ? Math.round(metrics.reduce((a, b) => a + b.strength, 0) / metrics.length) : 0;
+        const maxStreak = metrics.reduce((m, x) => Math.max(m, x.streak), 0), totalFocus = state.focusSessions.reduce((a, s) => a + s.minutes, 0);
+        let cols = '';
+        for (let w = 15; w >= 0; w--) {
+          let sq = '';
+          for (let d = 6; d >= 0; d--) {
+            const ds = addDays(TODAY, -(w * 7 + d)), done = active.filter(h => getHabitStatus(h, ds) === 'done').length;
+            const pct = active.length ? Math.round((done / active.length) * 100) : 0;
+            sq += `<div class="hm-sq ${pct === 0 ? '' : pct < 35 ? 'hm-1' : pct < 65 ? 'hm-2' : pct < 90 ? 'hm-3' : 'hm-4'}" title="${ds}: ${pct}%"></div>`;
+          }
+          cols += `<div class="hm-col">${sq}</div>`;
+        }
+        body = `<div class="kpi-row"><div class="kpi-cell"><div class="eyebrow">Strength</div><div class="kpi-num">${avgStr}%</div></div><div class="kpi-cell"><div class="eyebrow">Top Streak</div><div class="kpi-num">${maxStreak}d</div></div><div class="kpi-cell"><div class="eyebrow">Focus</div><div class="kpi-num">${totalFocus}m</div></div><div class="kpi-cell"><div class="eyebrow">Habits</div><div class="kpi-num">${active.length}</div></div></div><div class="panel"><div class="eyebrow">16-Week Consistency</div><div class="hm-scroll" id="hm-scroll"><div class="hm-grid">${cols}</div></div></div><div class="panel">${renderFocusBreakdown()}</div>`;
+      } else if (moreSub === 'logbook') {
+        const q = logbookQuery.toLowerCase();
+        const doneTasks = state.tasks.filter(t => t.completed && (!q || t.title.toLowerCase().includes(q)));
+        const archived = state.habits.filter(h => (h.paused || h.archived) && (!q || h.title.toLowerCase().includes(q)));
+        body = `<div class="quick-box"><div class="quick-row"><input type="text" value="${esc(logbookQuery)}" placeholder="Search completed history..." oninput="logbookQuery=this.value; render();" /></div></div>
+          <div class="section-row" style="padding:6px 2px;"><span class="eyebrow">Paused / Archived</span></div>
+          <div class="card" style="margin-bottom:14px;">${archived.length ? archived.map(h => `<div class="overdue-row"><span>${esc(h.title)} <span class="pill amber">${h.archived ? 'Archived' : 'Paused'}</span></span><button class="btn btn-sm" onclick="const x=state.habits.find(i=>i.id==='${h.id}'); x.paused=false; x.archived=false; saveState(); render();">Resume</button></div>`).join('') : `<div style="padding:14px; font-size:12px; color:var(--text-muted);">None</div>`}</div>
+          <div class="section-row" style="padding:4px 2px 6px;"><span class="eyebrow">Completed Tasks (${doneTasks.length})</span></div>
+          <div class="card">${doneTasks.length ? doneTasks.map(t => `<div class="overdue-row"><span class="item-title done">${esc(t.title)}</span><button class="btn btn-sm" onclick="toggleTask(event,'${t.id}')">Restore</button></div>`).join('') : `<div style="padding:14px; font-size:12px; color:var(--text-muted);">None</div>`}</div>`;
+      } else if (moreSub === 'lists') {
+        body = `<div class="panel"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><span class="eyebrow">Custom Lists</span><button class="btn btn-sm" onclick="openNewListModal()">+ New List</button></div>${state.lists.map(l => `<div style="display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--hairline);"><span class="list-dot" style="background:${l.color}; width:10px; height:10px;"></span><span style="font-weight:500;">${esc(l.name)}</span></div>`).join('')}</div>`;
+      } else {
+        const lastSavedTxt = storageMeta.lastSaved ? new Date(storageMeta.lastSaved).toLocaleTimeString() : 'Just now';
+        const backupStale = !state.lastBackupDate || diffDays(state.lastBackupDate, TODAY) >= 7;
+        body = `
+          <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div><div class="eyebrow">Storage & Backup Hub</div><div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">${storageMeta.engine} · ${storageMeta.usageKB} KB · Saved ${lastSavedTxt}</div></div>
+              <span class="pill ${storageMeta.persisted ? 'sage' : 'amber'}">${storageMeta.persisted ? 'Protected' : 'Standard'}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:var(--r-sm); background:var(--bg-canvas); border:1px solid var(--hairline);">
+              <span style="font-size:12px;">Last File Backup: <strong class="mono">${state.lastBackupDate || 'Never'}</strong> ${backupStale ? `<span class="pill amber" style="margin-left:4px;">Due</span>` : ''}</span>
+              ${!storageMeta.persisted ? `<button class="btn btn-sm" onclick="requestPersistLock()">Lock Storage</button>` : ''}
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn btn-primary" onclick="exportJSON()">Export JSON File</button>
+              <button class="btn" onclick="copyBackupToClipboard()">Copy Backup Code</button>
+              <label class="btn" style="cursor:pointer;">Import JSON File<input type="file" accept=".json" onchange="importJSON(event)" class="hidden" /></label>
+              <button class="btn" onclick="openPasteModal()">Paste Backup Code</button>
+              <button class="btn" onclick="exportCSV()">Export CSV History</button>
+              <button class="btn" onclick="exportCalendarICS()">Export Alarms (.ics)</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="eyebrow">Auto-Snapshots (${storageMeta.snapshots.length}/5)</span>
+              <button class="btn btn-sm" onclick="createManualSnapshot()">+ Save Point</button>
+            </div>
+            ${storageMeta.snapshots.length ? storageMeta.snapshots.map(s => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--hairline); font-size:12.5px;">
+                <div><div style="font-weight:500;">${esc(s.label)}</div><div class="mono" style="font-size:10.5px; color:var(--ink-secondary);">${new Date(s.createdAt).toLocaleString()}</div></div>
+                <button class="btn btn-sm" onclick="restoreSnapshot('${s.id}')">Restore</button>
+              </div>`).join('') : `<div style="font-size:12px; color:var(--text-muted);">No snapshots yet.</div>`}
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><span>Appearance (Paper / Carbon)</span><button class="btn btn-sm" onclick="toggleTheme()">Toggle Theme</button></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:8px; border-top:1px solid var(--hairline);">
+              <button class="btn btn-danger" onclick="askConfirm('Clear all demo data? A safety snapshot will be saved first.', clearAllData)">Start Fresh (Clear)</button>
+              <button class="btn" onclick="askConfirm('Restore starter demo data?', resetSampleData)">Restore Demo</button>
+            </div>
+          </div>`;
+      }
+      return `<div class="view-head"><h1 class="view-title">More</h1><div class="segmented">${[['insights','Insights'],['logbook','Logbook'],['lists','Lists'],['settings','Storage & Settings']].map(([k, l]) => `<button class="${moreSub === k ? 'active' : ''}" onclick="moreSub='${k}'; render();">${l}</button>`).join('')}</div></div>${body}`;
+    }
+
+    // =========================================================================
+    // 9. INSPECTOR, BACKUP ACTIONS & MODALS
+    // =========================================================================
+    function lockScroll(lock) { document.body.classList.toggle('scroll-locked', lock); }
+
+    window.closeAllDrawers = () => {
+      inspector.open = false; notifDrawerOpen = false;
+      document.getElementById('drawer-bg').classList.remove('open');
+      document.getElementById('inspector').classList.remove('open');
+      document.getElementById('notif-drawer').classList.remove('open');
+      lockScroll(false);
+    };
+    window.closeInspector = () => closeAllDrawers();
+
+    window.openInspector = (kind, id) => {
+      closeOpenSwipe(); notifDrawerOpen = false;
+      document.getElementById('notif-drawer').classList.remove('open');
+      inspector = { open: true, kind, id };
+      document.getElementById('drawer-bg').classList.add('open');
+      document.getElementById('inspector').classList.add('open');
+      lockScroll(true); renderInspector();
+    };
+    function getInspEntity() {
+      if (inspector.kind === 'habit') return state.habits.find(x => x.id === inspector.id);
+      if (inspector.kind === 'recurring_task') return state.recurringTasks.find(x => x.id === inspector.id);
+      return state.tasks.find(x => x.id === inspector.id);
+    }
+    window.setInspVal = (k, v) => { const it = getInspEntity(); if (!it) return; it[k] = v; saveState(); render(); renderInspector(); };
+    window.setInspRec = (k, v) => { const it = getInspEntity(); if (!it) return; if (!it.recurrence) it.recurrence = { type: 'daily', weekdays: [1,2,3,4,5], count: 4, interval: 2, monthlyDays: [1], anchor: TODAY }; it.recurrence[k] = v; saveState(); render(); renderInspector(); };
+    window.deleteEntity = (kind, id) => {
+      pushUndo('Delete item');
+      if (kind === 'habit') state.habits = state.habits.filter(x => x.id !== id);
+      else if (kind === 'recurring_task') state.recurringTasks = state.recurringTasks.filter(x => x.id !== id);
+      else state.tasks = state.tasks.filter(x => x.id !== id);
+      if (inspector.id === id) closeAllDrawers();
+      closeOpenSwipe(); saveState(); render(); showToast('Deleted', true);
+    };
+
+    function renderInspector() {
+      const el = document.getElementById('inspector');
+      if (!inspector.open) return;
+      const it = getInspEntity(); if (!it) { closeAllDrawers(); return; }
+      const isH = inspector.kind === 'habit', isRT = inspector.kind === 'recurring_task', rec = it.recurrence || { type: 'daily' };
+      el.innerHTML = `
+        <div class="drawer-head"><span class="eyebrow">${isH ? 'Habit' : isRT ? 'Recurring' : 'Task'}</span><button class="icon-btn" onclick="closeAllDrawers()">✕</button></div>
+        <div class="drawer-body">
+          <div class="field"><label>Title</label><input type="text" value="${esc(it.title)}" onchange="setInspVal('title', this.value)" /></div>
+          <div class="f2">
+            <div class="field"><label>List</label><select onchange="setInspVal('listId', this.value)">${state.lists.map(l => `<option value="${l.id}" ${it.listId === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+            ${isH ? `<div class="field"><label>Polarity</label><select onchange="setInspVal('polarity', this.value)"><option value="build" ${it.polarity !== 'quit' ? 'selected' : ''}>Build</option><option value="quit" ${it.polarity === 'quit' ? 'selected' : ''}>Quit</option></select></div>`
+              : `<div class="field"><label>Priority</label><select onchange="setInspVal('priority', this.value)">${['P1','P2','P3','P4'].map(p => `<option value="${p}" ${it.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>`}
+          </div>
+          ${isH ? `<div class="f2"><div class="field"><label>Type</label><select onchange="setInspVal('type', this.value)"><option value="yesno" ${it.type==='yesno'?'selected':''}>Yes / No</option><option value="numeric" ${it.type==='numeric'?'selected':''}>Numeric</option><option value="timer" ${it.type==='timer'?'selected':''}>Timed</option><option value="checklist" ${it.type==='checklist'?'selected':''}>Checklist</option></select></div>${(it.type === 'numeric' || it.type === 'timer') ? `<div class="field"><label>Operator</label><select onchange="setInspVal('operator', this.value)"><option value=">=" ${it.operator==='>='?'selected':''}>At least (>=)</option><option value="<=" ${it.operator==='<='?'selected':''}>Under (<=)</option><option value="=" ${it.operator==='='?'selected':''}>Exactly (=)</option></select></div>` : ''}</div>${(it.type === 'numeric' || it.type === 'timer') ? `<div class="f3"><div class="field"><label>Target</label><input type="number" step="0.1" value="${it.target||1}" onchange="setInspVal('target',+this.value||1)" /></div><div class="field"><label>Step</label><input type="number" step="0.1" value="${it.step||1}" onchange="setInspVal('step',+this.value||1)" /></div><div class="field"><label>Unit</label><input type="text" value="${esc(it.unit||'')}" onchange="setInspVal('unit',this.value)" /></div></div>` : ''}` : ''}
+          ${(isH || isRT) ? `<div class="field"><label>Recurrence</label><select onchange="setInspRec('type', this.value)"><option value="daily" ${rec.type==='daily'?'selected':''}>Daily</option><option value="weekdays" ${rec.type==='weekdays'?'selected':''}>Weekdays</option>${isH ? `<option value="times_per_week" ${rec.type==='times_per_week'?'selected':''}>X / Week</option><option value="times_per_month" ${rec.type==='times_per_month'?'selected':''}>X / Month</option>` : ''}<option value="every_n_days" ${rec.type==='every_n_days'?'selected':''}>Every N Days</option><option value="monthly_days" ${rec.type==='monthly_days'?'selected':''}>Days of Month (1–31)</option></select></div>` : `<div class="field"><label>Due Date</label><input type="date" value="${it.dueDate||''}" onchange="setInspVal('dueDate', this.value||null)" /></div>`}
+          <div class="f2"><div class="field"><label>Time</label><input type="time" value="${it.time||''}" onchange="setInspVal('time', this.value)" /></div><div class="field"><label>Duration (m)</label><input type="number" min="5" step="5" value="${it.duration||30}" onchange="setInspVal('duration', +this.value||30)" /></div></div>
+          <div class="f2"><div class="field"><label>Start Date</label><input type="date" value="${it.startDate||''}" onchange="setInspVal('startDate', this.value)" /></div><div class="field"><label>End / Deadline</label><input type="date" value="${it.endDate||''}" onchange="setInspVal('endDate', this.value)" /></div></div>
+          <div class="field"><label>Tags</label><input type="text" value="${(it.tags||[]).join(', ')}" onchange="setInspVal('tags', this.value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean))" /></div>
+        </div>
+        <div class="drawer-foot">
+          <div style="display:flex; gap:6px;">
+            ${isH ? `<button class="btn btn-sm" onclick="setInspVal('paused', !getInspEntity().paused)">${it.paused ? 'Resume' : 'Pause'}</button><button class="btn btn-sm" onclick="setInspVal('archived', !getInspEntity().archived)">${it.archived ? 'Restore' : 'Archive'}</button>` : ''}
+            <button class="btn btn-sm" onclick="launchFocusFor(event,'${inspector.kind}','${it.id}')">Focus</button>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteEntity('${inspector.kind}','${it.id}')">Delete</button>
+        </div>`;
+    }
+
+    // Storage & Backup Actions
+    window.requestPersistLock = async () => { await refreshStorageHealth(true); render(); showToast(storageMeta.persisted ? 'Persistent storage locked!' : 'Browser manages persistence automatically', false); };
+    window.createManualSnapshot = async () => { await createSnapshot('Manual Save Point'); render(); showToast('Snapshot saved to IndexedDB', false); };
+    window.restoreSnapshot = async (id) => {
+      const snap = storageMeta.snapshots.find(s => s.id === id); if (!snap) return;
+      pushUndo('Restore snapshot');
+      state = JSON.parse(snap.data); applyTheme(); saveState(); render(); showToast('Snapshot restored', true);
+    };
+    window.exportJSON = () => {
+      state.lastBackupDate = TODAY; saveState();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `cadence-backup-${TODAY}.json`; a.click(); render(); showToast('Exported JSON backup', false);
+    };
+    window.copyBackupToClipboard = () => {
+      state.lastBackupDate = TODAY; saveState();
+      const ta = document.createElement('textarea'); ta.value = JSON.stringify(state);
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Backup JSON copied to clipboard!', false); } catch (_) { showToast('Copy failed — use Export JSON File', false); }
+      document.body.removeChild(ta); render();
+    };
+    window.openPasteModal = () => { document.getElementById('paste-json-input').value = ''; document.getElementById('paste-modal').classList.remove('hidden'); lockScroll(true); };
+    window.closePasteModal = () => { document.getElementById('paste-modal').classList.add('hidden'); lockScroll(false); };
+    window.confirmPasteRestore = async () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('paste-json-input').value.trim());
+        if (!Array.isArray(parsed.habits)) throw new Error();
+        await createSnapshot('Pre-Import Safety Snapshot');
+        state = parsed; applyTheme(); saveState(); closePasteModal(); render(); showToast('Backup restored cleanly!', false);
+      } catch (_) { showToast('Invalid Cadence JSON backup', false); }
+    };
+    window.importJSON = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!Array.isArray(parsed.habits)) throw new Error();
+          await createSnapshot('Pre-Import Safety Snapshot');
+          state = parsed; applyTheme(); saveState(); render(); showToast('Backup imported cleanly!', false);
+        } catch (_) { showToast('Invalid JSON file', false); }
+      };
+      r.readAsText(f);
+    };
+    window.exportCSV = () => {
+      let csv = 'Date,Habit,Status,Value,Reason\n';
+      Object.entries(state.logs).forEach(([d, m]) => Object.entries(m).forEach(([id, v]) => {
+        const h = state.habits.find(x => x.id === id);
+        csv += `${d},"${(h?.title || id).replace(/"/g, '""')}",${v.status || ''},${v.value || ''},"${(v.reason || '').replace(/"/g, '""')}"\n`;
+      }));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `cadence-history-${TODAY}.csv`; a.click(); showToast('Exported CSV', false);
+    };
+    window.clearAllData = async () => {
+      await createSnapshot('Pre-Clear Safety Snapshot');
+      pushUndo('Clear demo data');
+      state.habits = []; state.recurringTasks = []; state.tasks = []; state.logs = {}; state.recurringLogs = {}; state.focusSessions = [];
+      saveState(); render(); showToast('Cleared all data', true);
+    };
+    window.resetSampleData = () => { pushUndo('Restore demo'); state = createStarterState(); applyTheme(); saveState(); render(); showToast('Demo restored', true); };
+
+    // Confirm, Sched, Fail, Command Palette, New List
+    window.askConfirm = (msg, cb) => { document.getElementById('confirm-msg').textContent = msg; confirmCallback = cb; document.getElementById('confirm-modal').classList.remove('hidden'); lockScroll(true); };
+    window.closeConfirmModal = () => { document.getElementById('confirm-modal').classList.add('hidden'); confirmCallback = null; lockScroll(false); };
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); });
+
+    window.openSchedModal = (kind, id) => { schedTarget = { kind, id }; const it = kind === 'habit' ? state.habits.find(x => x.id === id) : state.tasks.find(x => x.id === id); if (!it) return; document.getElementById('sched-title').textContent = it.title; document.getElementById('sched-time').value = it.time || '09:00'; document.getElementById('sched-dur').value = it.duration || 30; document.getElementById('sched-modal').classList.remove('hidden'); lockScroll(true); };
+    window.closeSchedModal = () => { document.getElementById('sched-modal').classList.add('hidden'); schedTarget = null; lockScroll(false); };
+    window.saveSchedModal = () => { if (!schedTarget) return; const it = schedTarget.kind === 'habit' ? state.habits.find(x => x.id === schedTarget.id) : state.tasks.find(x => x.id === schedTarget.id); if (it) { it.time = document.getElementById('sched-time').value; it.duration = +document.getElementById('sched-dur').value || 30; saveState(); render(); } closeSchedModal(); };
+    window.clearSchedTime = () => { if (!schedTarget) return; const it = schedTarget.kind === 'habit' ? state.habits.find(x => x.id === schedTarget.id) : state.tasks.find(x => x.id === schedTarget.id); if (it) { it.time = ''; saveState(); render(); } closeSchedModal(); };
+    window.quickCreateAtSlot = (tStr) => { const id = uid(); state.tasks.push({ id, kind: 'task', title: 'Scheduled Block', listId: 'work', priority: 'P3', dueDate: selectedDate, time: tStr, duration: 30, urgent: false, important: true, completed: false, completedAt: null, reminders: [], tags: [], notes: '', subtasks: [], startDate: '', endDate: '', orderIndex: state.tasks.length }); saveState(); render(); openInspector('task', id); };
+
+    window.openFailPrompt = (hId, dStr) => { pendingFail = { hId, dStr }; const h = state.habits.find(x => x.id === hId); document.getElementById('fail-modal-title').textContent = h?.polarity === 'quit' ? `Log Slip: ${h.title}` : `Log Failed: ${h?.title || ''}`; document.getElementById('fail-reason-input').value = getLog(hId, dStr)?.reason || ''; document.getElementById('fail-modal').classList.remove('hidden'); lockScroll(true); setTimeout(() => document.getElementById('fail-reason-input').focus(), 20); };
+    window.closeFailModal = () => { document.getElementById('fail-modal').classList.add('hidden'); pendingFail = null; lockScroll(false); };
+    window.confirmFailLog = () => { if (!pendingFail) return; setHabitStatus(pendingFail.hId, pendingFail.dStr, 'failed', document.getElementById('fail-reason-input').value.trim()); closeFailModal(); };
+
+    let cmdIdx = 0;
+    window.openCmdPalette = () => { document.getElementById('cmd-modal').classList.remove('hidden'); lockScroll(true); const i = document.getElementById('cmd-input'); i.value = ''; cmdIdx = 0; renderCmdList(); setTimeout(() => i.focus(), 20); };
+    window.closeCmdPalette = () => { document.getElementById('cmd-modal').classList.add('hidden'); lockScroll(false); };
+    function getCmdResults(q) {
+      const ql = q.toLowerCase();
+      const all = [...state.habits.map(h => ({ label: h.title, meta: 'Habit', run: () => openInspector('habit', h.id) })), ...state.tasks.map(t => ({ label: t.title, meta: t.completed ? 'Done' : 'Task', run: () => openInspector('task', t.id) }))];
+      if (!q) return all.slice(0, 7);
+      const hits = all.filter(x => x.label.toLowerCase().includes(ql));
+      hits.unshift({ label: `Create "${q}"`, meta: 'Enter', run: () => commitParsed(parseNLP(q)) });
+      return hits.slice(0, 7);
+    }
+    window.renderCmdList = () => {
+      const q = document.getElementById('cmd-input').value.trim(), items = getCmdResults(q);
+      document.getElementById('cmd-list').innerHTML = items.map((it, idx) => `<button style="width:100%; display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; font-size:13px; background:${idx === cmdIdx ? 'var(--bg-muted)' : 'transparent'};" onclick="execCmd(${idx})"><span>${esc(it.label)}</span><span class="mono" style="font-size:11px; color:var(--ink-secondary);">${it.meta}</span></button>`).join('');
+    };
+    window.execCmd = (i) => { const it = getCmdResults(document.getElementById('cmd-input').value.trim())[i]; if (it) { closeCmdPalette(); it.run(); } };
+    window.handleCmdKey = (e) => { const len = getCmdResults(document.getElementById('cmd-input').value.trim()).length; if (e.key === 'ArrowDown') { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, len); renderCmdList(); } else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIdx = (cmdIdx - 1 + len) % Math.max(1, len); renderCmdList(); } else if (e.key === 'Enter') { e.preventDefault(); execCmd(cmdIdx); } };
+
+    window.openNewListModal = () => { document.getElementById('list-modal').classList.remove('hidden'); lockScroll(true); const colors = ['#C84B31','#3A7D5C','#B87D2B','#3B669E','#6D5B7B','#8C6D46']; document.getElementById('new-list-colors').innerHTML = colors.map(c => `<button style="width:24px;height:24px;border-radius:50%;background:${c};outline:${newListColor === c ? '2px solid var(--ink)' : 'none'};outline-offset:2px;" onclick="newListColor='${c}'; openNewListModal();"></button>`).join(''); };
+    window.closeNewListModal = () => { document.getElementById('list-modal').classList.add('hidden'); lockScroll(false); };
+    window.createCustomList = () => { const n = document.getElementById('new-list-name').value.trim(); if (!n) return; state.lists.push({ id: uid(), name: n, color: newListColor }); saveState(); closeNewListModal(); render(); };
+
+    function applyTheme() { document.documentElement.setAttribute('data-theme', state.theme || 'light'); }
+    window.toggleTheme = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); };
+
+    function showToast(msg, withUndo = false) {
+      const host = document.getElementById('toast-host'); host.innerHTML = '';
+      const el = document.createElement('div'); el.className = 'toast';
+      el.innerHTML = `<span>${esc(msg)}</span>${withUndo ? `<button class="toast-undo" onclick="performUndo(); this.parentElement.remove();">Undo</button>` : ''}`;
+      host.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 5000);
+    }
+
+    // =========================================================================
+    // 10. MAIN RENDER & LIFECYCLE
+    // =========================================================================
+    function render() {
+      renderNavigation();
+      const ws = document.getElementById('workspace');
+      ws.className = 'workspace' + (activeTab === 'plan' || activeTab === 'matrix' || activeTab === 'more' ? ' wide' : '');
+      if (activeTab === 'today') ws.innerHTML = renderTodayView();
+      else if (activeTab === 'plan') ws.innerHTML = renderPlanView();
+      else if (activeTab === 'focus') ws.innerHTML = renderFocusView();
+      else if (activeTab === 'matrix') ws.innerHTML = renderMatrixView();
+      else if (activeTab === 'more') {
+        ws.innerHTML = renderMoreView();
+        const hm = document.getElementById('hm-scroll'); if (hm) hm.scrollLeft = hm.scrollWidth;
+      }
+    }
+
+    setInterval(() => {
+      const nowStr = dateStr();
+      if (nowStr !== TODAY) { const onToday = selectedDate === TODAY; TODAY = nowStr; if (onToday) selectedDate = TODAY; render(); }
+      pollLiveReminders();
+    }, 30000);
+
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncWallClock(); pollLiveReminders(); } });
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); performUndo(); return; }
+      if (e.key === 'Escape') { closeAllDrawers(); closeCmdPalette(); closeQuickSheet(); closeSchedModal(); closeFailModal(); closeNewListModal(); closePasteModal(); closeConfirmModal(); return; }
+      if (typing) return;
+      if (e.key === '1') switchTab('today');
+      else if (e.key === '2') switchTab('plan');
+      else if (e.key === '3') switchTab('focus');
+      else if (e.key === '4') switchTab('matrix');
+      else if (e.key === '5') switchTab('more');
+      else if (e.code === 'Space' && activeTab === 'focus') { e.preventDefault(); toggleTimer(); }
+    });
+
+    applyTheme();
+    render();
+    bootDurableStorage();
+  </script>
+</body>
+</html>
